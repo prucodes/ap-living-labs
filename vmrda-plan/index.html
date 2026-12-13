@@ -1243,6 +1243,10 @@
   @media(max-width:620px) and (max-height:480px){
     .mobile-notices{display:none}
   }
+  #boot .workspace-button{font:14px system-ui;letter-spacing:0;text-transform:none;min-height:44px;margin-top:14px}
+  #boot>div{max-width:90vw}
+  #bootHint{font:13px/1.5 system-ui;letter-spacing:0;text-transform:none;color:#b8cbd2;max-width:320px;margin:15px auto 0}
+  #bootFailure{font:13px/1.5 system-ui;color:#bacbd3}
 </style>
 </head>
 <body class="loading">
@@ -1656,7 +1660,10 @@
   </div>
 
   <div class="boot" id="boot" role="status"><div>Loading the published sheet
-    <div class="bar"><i id="bar"></i></div></div></div>
+    <div class="bar"><i id="bar"></i></div>
+    <p id="bootHint">Loading map images. This can take a moment on a slow connection.</p>
+    <button class="workspace-button" style="margin-top:14px" onclick="retrySheet()">Retry map</button>
+  </div></div>
 </div>
 
 
@@ -2217,21 +2224,67 @@ var focusPulse=0, focusLL=null;
 var idc=document.createElement("canvas"), idx=idc.getContext("2d",{willReadFrequently:true});
 var ID_SCALE=0.25;
 
-function loadImg(im,src,onp){return new Promise(function(res,rej){
-  var xhr=new XMLHttpRequest(); xhr.open("GET",src); xhr.responseType="blob";
-  xhr.onprogress=function(e){if(e.lengthComputable)onp(e.loaded/e.total)};
-  xhr.onload=function(){ if(xhr.status>=400){rej();return}
-    im.onload=function(){URL.revokeObjectURL(im.src);res()}; im.onerror=rej; im.src=URL.createObjectURL(xhr.response)};
-  xhr.onerror=rej; xhr.send();
-})}
+var imageFailures=new Set();
+function loadImg(im,src,onp){
+  return new Promise(function(resolve,reject){
+    let attempt=0,objectURL=null,timer=0;
+    function cleanup(){
+      clearTimeout(timer);
+      im.onload=im.onerror=null;
+      if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}
+    }
+    function request(){
+      const fresh=attempt++>0||new URLSearchParams(location.search).has("retry");
+      const url=new URL(src,location.href);
+      if(fresh)url.searchParams.set("retry",Date.now());
+      const xhr=new XMLHttpRequest();
+      let finished=false;
+      function fail(reason){
+        if(finished)return;
+        finished=true;cleanup();
+        imageFailures.add(src);
+        if(attempt<2){request();return}
+        reject(new Error(src+" "+reason));
+      }
+      xhr.open("GET",url.href);xhr.responseType="blob";xhr.timeout=25000;
+      xhr.onprogress=function(e){if(e.lengthComputable)onp(e.loaded/e.total)};
+      xhr.onload=function(){
+        if(xhr.status<200||xhr.status>=300||!xhr.response||!xhr.response.size){fail("returned an empty response");return}
+        objectURL=URL.createObjectURL(xhr.response);
+        im.onload=function(){
+          if(finished)return;
+          if(!im.naturalWidth){fail("could not be decoded");return}
+          finished=true;imageFailures.delete(src);cleanup();onp(1);resolve();
+        };
+        im.onerror=function(){fail("could not be decoded")};
+        timer=setTimeout(function(){fail("decoding timed out")},10000);
+        im.src=objectURL;
+      };
+      xhr.onerror=function(){fail("request failed")};
+      xhr.ontimeout=function(){fail("request timed out")};
+      xhr.send();
+    }
+    request();
+  });
+}
+function retrySheet(){
+  const url=new URL(location.href);
+  url.searchParams.set("retry",Date.now());
+  location.replace(url.href);
+}
 
 var bar=document.getElementById("bar"), p1=0,p2=0;
+var bootHintTimer=setTimeout(function(){
+  const hint=document.getElementById("bootHint");
+  if(hint)hint.textContent="Still waiting for map images. Retrying stalled requests automatically.";
+},15000);
 function prog(){bar.style.width=(100*(p1*0.63+p2*0.37)).toFixed(0)+"%"}
 
 Promise.all([
   loadImg(plan,V0.plan,function(v){p1=v;prog()}),
   loadImg(zone,V0.zones,function(v){p2=v;prog()})
 ]).then(function(){
+  clearTimeout(bootHintTimer);
   IW=plan.naturalWidth; IH=plan.naturalHeight;
   idc.width=Math.round(IW*ID_SCALE); idc.height=Math.round(IH*ID_SCALE);
   /* Nearest neighbour, not smoothing. Interpolating a class raster invents
@@ -2253,8 +2306,10 @@ Promise.all([
   loadTiles(VERSIONS[VER]); loadOther();
   // The reading is restored after the tile transform is available.
 }).catch(function(){
+  clearTimeout(bootHintTimer);
   document.body.classList.remove("loading");
-  document.getElementById("boot").innerHTML='<div style="color:#ef6b6b">Could not load the sheet <a class="workspace-button" href="index.html">Retry</a></div>';
+  document.getElementById("boot").innerHTML='<div style="color:#ef6b6b">Map images could not be loaded.<br><small id="bootFailure"></small><br><button class="workspace-button" onclick="retrySheet()">Retry map</button></div>';
+  document.getElementById("bootFailure").textContent=Array.from(imageFailures).join(", ");
 });
 
 function resize(){
@@ -3881,7 +3936,7 @@ function immOpen(){
    click on them also reached the map handlers: selecting a zone opened a
    "no zone colour here" readout instead. Anything inside a panel is UI. */
 ["pointerdown","pointermove","pointerup","click","wheel","dblclick"].forEach(function(t){
-  ["zpanel","read","drawer","chg","usep","measbar","mshell","immx","immread","briefPanel"].forEach(function(id){
+  ["zpanel","read","drawer","chg","usep","measbar","mshell","immx","immread","briefPanel","boot"].forEach(function(id){
     var el=document.getElementById(id);
     /* Bubble phase, not capture. On capture the event is stopped before the
        button's own onclick ever runs, so the panel became inert. On bubble the
@@ -3891,7 +3946,7 @@ function immOpen(){
 });
 
 function onUI(e){ return !!(e.target && e.target.closest &&
-  e.target.closest(".zpanel,.read,.drawer,.chg,.zoombox,.hint,.mshell,.mpane,.immx,.immread,.measbar,.briefpanel")) }
+  e.target.closest(".boot,.zpanel,.read,.drawer,.chg,.zoombox,.hint,.mshell,.mpane,.immx,.immread,.measbar,.briefpanel")) }
 
 stage.addEventListener("wheel",function(e){ if(onUI(e))return;
   e.preventDefault();
