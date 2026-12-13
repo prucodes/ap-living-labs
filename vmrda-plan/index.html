@@ -676,7 +676,7 @@
   /* Review workspace: neutral chrome lets the published sheet keep its colours. */
   :root{--bg:#0b121a;--panel:rgba(15,24,33,.97);--ink:#edf2f3;--dim:#b0bec7;--faint:#8b9ba8;--cy:#96c8ca;--gold:#ddc59a;--line:rgba(164,189,201,.19)}
   body.loading header{opacity:0;transform:translateY(-9px)}
-  body.loading .stage{opacity:0}
+  body.loading .stage{opacity:1} /* Keep the loading message visible. */
   body.loading footer{opacity:0;transform:translateY(8px)}
   header,.stage,footer{transition:opacity .58s ease,transform .58s cubic-bezier(.2,.75,.25,1)}
   button,a,input,textarea,summary{ -webkit-tap-highlight-color:transparent }
@@ -1655,7 +1655,7 @@
     </div>
   </div>
 
-  <div class="boot" id="boot"><div>Loading the published sheet
+  <div class="boot" id="boot" role="status"><div>Loading the published sheet
     <div class="bar"><i id="bar"></i></div></div></div>
 </div>
 
@@ -2253,7 +2253,8 @@ Promise.all([
   loadTiles(VERSIONS[VER]); loadOther();
   // The reading is restored after the tile transform is available.
 }).catch(function(){
-  document.getElementById("boot").innerHTML='<div style="color:#ef6b6b">Could not load the sheet <button class="workspace-button" onclick="location.reload()">Retry</button></div>';
+  document.body.classList.remove("loading");
+  document.getElementById("boot").innerHTML='<div style="color:#ef6b6b">Could not load the sheet <a class="workspace-button" href="index.html">Retry</a></div>';
 });
 
 function resize(){

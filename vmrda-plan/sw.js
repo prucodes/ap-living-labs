@@ -15,7 +15,7 @@
  *
  * Nothing here is written by the page and nothing leaves the device.
  */
-const BUILD = "46e2a2b447";
+const BUILD = "bcc57b892a";
 const SHELL_CACHE = "vmr-shell-" + BUILD;
 const TILE_CACHE = "vmr-tiles-v1";
 const ASSET_CACHE = "vmr-assets-" + BUILD;
@@ -58,17 +58,45 @@ async function tileFirst(req) {
   return res;
 }
 
+/* A directory URL can receive an empty 200 from an edge cache. Validate
+ * navigation responses before caching, then try the explicit HTML file. */
+async function validPage(res) {
+  if (!res || !res.ok) return false;
+  const text = await res.clone().text();
+  return /<html[\s>]/i.test(text) && /id=["']cv["']/i.test(text);
+}
 async function freshFirst(req) {
   const cache = await caches.open(SHELL_CACHE);
   try {
     const res = await fetch(req, { cache: "no-cache" });
-    if (res.ok) cache.put(req, res.clone());
-    return res;
-  } catch (err) {
-    const hit = await cache.match(req) || await cache.match("./index.html");
-    if (hit) return hit;
-    throw err;
+    if (await validPage(res)) {
+      await cache.put(req, res.clone()).catch(() => {});
+      return res;
+    }
+  } catch (err) { /* Fall back to another response. */ }
+  const url = new URL(req.url);
+  if (url.pathname.endsWith("/")) {
+    url.pathname += "index.html";
+    try {
+      const res = await fetch(url.href, { cache: "reload" });
+      if (await validPage(res)) {
+        await cache.put(req, res.clone()).catch(() => {});
+        await cache.put("./index.html", res.clone()).catch(() => {});
+        return res;
+      }
+    } catch (err) { /* Fall back to another response. */ }
   }
+  for (const key of [req, "./index.html"]) {
+    const hit = await cache.match(key);
+    if (await validPage(hit)) return hit;
+  }
+  return new Response(
+    '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">' +
+    '<title>VMR Plan Reader</title><body style="background:#10212b;color:#eff6f7;font:18px system-ui;padding:10vh 8vw">' +
+    '<h1>VMR Plan Reader</h1><p>The reader could not be loaded. Please reconnect and try again.</p>' +
+    '<p><a style="color:#a4ebd4" href="index.html">Open the reader</a></p></body></html>',
+    { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
+  );
 }
 
 async function cacheThenUpdate(req) {
