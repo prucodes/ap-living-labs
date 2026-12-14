@@ -1,18 +1,38 @@
 {
- "name": "VMR Plan Reader",
- "short_name": "Plan Reader",
- "description": "Read the Visakhapatnam Metropolitan Region Master Plan 2041: zone, zoning law and satellite evidence for any place.",
- "lang": "en",
- "start_url": "./",
- "scope": "./",
- "display": "standalone",
- "orientation": "any",
- "background_color": "#0a1018",
- "theme_color": "#0a1018",
- "categories": ["government", "utilities", "maps"],
- "icons": [
-  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
- ]
+  "name": "VMR Plan Reader",
+  "short_name": "VMR Plan Reader",
+  "description": "Read the Visakhapatnam Metropolitan Region Master Plan 2041: zone, zoning law and satellite evidence for any place.",
+  "lang": "en",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a1018",
+  "theme_color": "#0a1018",
+  "categories": [
+    "government",
+    "utilities",
+    "maps"
+  ],
+  "icons": [
+    {
+      "src": "app-icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icon-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "app-icon-maskable-512-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "id": "./"
 }
