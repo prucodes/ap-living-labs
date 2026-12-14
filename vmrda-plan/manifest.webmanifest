@@ -16,19 +16,19 @@
   ],
   "icons": [
     {
-      "src": "app-icon-192-v2.png",
+      "src": "app-icon-192-v2.png?v=26ed1e9730",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "app-icon-512-v2.png",
+      "src": "app-icon-512-v2.png?v=0d68154ff0",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "app-icon-maskable-512-v2.png",
+      "src": "app-icon-maskable-512-v2.png?v=0d68154ff0",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
