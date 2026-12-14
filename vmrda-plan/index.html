@@ -13,6 +13,108 @@
 <meta name="theme-color" content="#0a1018">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+/* Optional analytics. Map startup never waits for this script or its network. */
+(function(){
+  const endpoint="https://prucodes.goatcounter.com/count",key="skipgc";
+  const choice=new URL(location.href);
+  const labels={
+    bay:"VMR Plan Reader · Bay Tech City",
+    notices:"VMR Plan Reader · Notification tracker",
+    preflight:"VMR Plan Reader · Permit Preflight",
+    brief:"VMR Plan Reader · Review brief"
+  };
+  let memoryOff=false,storageOK=true,loaded=false,started=false,pageSent=false;
+  const seen=new Set(),queue=[];
+  function excluded(){
+    try{return memoryOff||localStorage.getItem(key)==="t"}catch(e){return true}
+  }
+  function eligible(){
+    return location.protocol==="https:"&&location.hostname==="prucodes.github.io"&&
+      location.pathname.startsWith("/ap-living-labs/vmrda-plan/")&&
+      !navigator.globalPrivacyControl&&!excluded();
+  }
+  function note(message){
+    function show(){
+      const el=document.getElementById("analyticsStatus");
+      if(el)el.textContent=message;
+      const toast=document.createElement("p");
+      toast.setAttribute("role","status");toast.className="analytics-notice";
+      toast.textContent=message;document.body.appendChild(toast);
+      setTimeout(()=>toast.remove(),8000);
+    }
+    if(document.body)show();else document.addEventListener("DOMContentLoaded",show,{once:true});
+  }
+  function saveOff(off){
+    memoryOff=off;
+    try{if(off)localStorage.setItem(key,"t");else localStorage.removeItem(key)}
+    catch(e){storageOK=false;memoryOff=true}
+  }
+  let changed=false;
+  if(choice.searchParams.get("analytics")==="off"){saveOff(true);changed=true}
+  if(choice.searchParams.get("analytics")==="on"){saveOff(false);changed=true}
+  if(location.hash==="#toggle-goatcounter"){
+    saveOff(!excluded());choice.hash="";changed=true;
+  }
+  if(changed){
+    choice.searchParams.delete("analytics");
+    history.replaceState(null,"",choice.pathname+choice.search+choice.hash);
+    note(storageOK?(excluded()?"Visit counting is off for this browser.":"Visit counting is on for this browser."):"Visit counting is off for this visit. Browser storage is unavailable.");
+  }
+  function status(){
+    const el=document.getElementById("analyticsStatus");
+    if(el)el.textContent=navigator.globalPrivacyControl?"Visit counting is off through your browser privacy setting.":
+      excluded()?"Visit counting is off for this browser.":"Basic visit and feature counts via GoatCounter.";
+    const button=document.getElementById("analyticsOff");
+    if(button)button.hidden=excluded()||!!navigator.globalPrivacyControl;
+  }
+  function send(type){
+    if(!eligible()||!loaded)return;
+    if(type==="page"){
+      if(pageSent)return;pageSent=true;
+      window.goatcounter.count({path:"/vmrda-plan/",title:"VMR Plan Reader",referrer:""});
+    }else{
+      window.goatcounter.count({path:"vmr-plan-"+type,title:labels[type],event:true,referrer:""});
+    }
+  }
+  function drain(){
+    if(document.visibilityState==="hidden"||!eligible())return;
+    send("page");
+    while(queue.length&&loaded)send(queue.shift());
+  }
+  window.vmrAnalyticsEvent=function(type){
+    if(!labels[type]||seen.has(type)||!eligible())return;
+    seen.add(type);queue.push(type);drain();
+  };
+  window.vmrExcludeBrowser=function(){
+    saveOff(true);queue.length=0;status();
+    note(storageOK?"Visit counting is off for this browser.":"Visit counting is off for this visit. Browser storage is unavailable.");
+  };
+  function start(){
+    if(started||!eligible())return;started=true;
+    window.goatcounter={no_onload:true,no_events:true,path:"/vmrda-plan/",title:"VMR Plan Reader",referrer:""};
+    const script=document.createElement("script");
+    script.async=true;script.src="https://gc.zgo.at/count.js";script.referrerPolicy="no-referrer";
+    script.dataset.goatcounter=endpoint;
+    script.onload=function(){
+      if(!window.goatcounter||typeof window.goatcounter.get_data!=="function")return;
+      // count.js includes location.search separately as q. Remove it as well
+      // as supplying a fixed path, title and empty referrer.
+      const data=window.goatcounter.get_data;
+      window.goatcounter.get_data=function(vars){
+        const result=data(vars);result.q="";return result;
+      };
+      loaded=true;drain();
+    };
+    document.head.appendChild(script);
+  }
+  document.addEventListener("visibilitychange",drain);
+  window.addEventListener("storage",function(e){if(e.key===key){status();if(!excluded()){start();drain()}}});
+  document.addEventListener("DOMContentLoaded",status,{once:true});
+  if(document.readyState==="complete")start();else window.addEventListener("load",start,{once:true});
+})();
+
+</script>
 <style>
   *,*::before,*::after{box-sizing:border-box}
   :root{
@@ -1247,6 +1349,9 @@
   #boot>div{max-width:90vw}
   #bootHint{font:13px/1.5 system-ui;letter-spacing:0;text-transform:none;color:#b8cbd2;max-width:320px;margin:15px auto 0}
   #bootFailure{font:13px/1.5 system-ui;color:#bacbd3}
+  .analytics-settings{padding:13px;border:1px solid var(--line);border-radius:10px;margin:16px 0}
+  .analytics-settings h3{margin-top:0}.analytics-settings p{margin:8px 0}
+  .analytics-notice{position:fixed;z-index:2147483647;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);margin:0;max-width:90vw;width:max-content;box-shadow:0 8px 32px #0007;border:1px solid #6caf9d;border-radius:12px;padding:12px 18px;background:#12342f;color:#e0fff2;font:14px/1.45 system-ui;text-align:center;pointer-events:none}
 </style>
 </head>
 <body class="loading">
@@ -1425,6 +1530,11 @@
         plan reaches the public as a picture. This page is that picture, read as far
         as it can be read.</p>
 
+      <section class="analytics-settings" aria-labelledby="analyticsTitle"><h3 id="analyticsTitle">Visit counting</h3>
+        <p id="analyticsStatus" role="status">Basic visit and feature counts via GoatCounter.</p>
+        <p>Map coordinates, search terms and private notes are excluded from analytics.</p>
+        <button id="analyticsOff" class="workspace-button" onclick="vmrExcludeBrowser()">Exclude this browser</button>
+      </section>
       <p id="currentSourceNote"></p><p>The sheet dimensions and recovery test below describe the 2021 draft. The selected version is identified above.</p>
       <h3>What is checkable today</h3>
       <div class="f ok"><span class="m">&#10003;</span><div>The sheet itself. <b>43,200 &times; 16,200 px</b>
@@ -4659,6 +4769,7 @@ function renderRecords(){
   trackList.scrollTop=0;
 }
 function openTracker(term=""){
+  vmrAnalyticsEvent("notices");
   if(!tracker.open)trackReturn=document.activeElement;
   trackSearch.value=term;trackType.value="All";renderRecords();followMessage();
   if(!tracker.open)tracker.showModal();
@@ -4713,6 +4824,7 @@ function visitRecord(id,i=0){
   if(!rec||!rec.places[i])return;
   const p=lookupPlace(rec.places[i]);
   if(!mapLoaded||!p){openTracker(rec.title);return}
+  if(id==="bay")vmrAnalyticsEvent("bay");
   visitPoint(p,MOBILE?6:9);
 }
 function goAirport(){
@@ -4920,6 +5032,7 @@ function preflightResultHTML(run,expand){
 }
 function openPreflight(){
   if(!document.getElementById("reportShell").hidden)return;
+  vmrAnalyticsEvent("preflight");
   PF_RETURN=document.activeElement;PF_ANCHOR=LAST&&LAST.ll?{ll:LAST.ll.slice(),title:LAST.title||""}:null;
   if(PF_RETURN.closest("#deskMore"))PF_RETURN=document.querySelector("#deskMore>summary");
   if(PF_RETURN.closest("#mmenu"))PF_RETURN=document.querySelector(".mmore");
@@ -5127,6 +5240,7 @@ function sourceLinks(){
 }
 function openReport(){
   if(!mapLoaded){announce("The plan is still loading.");return}
+  vmrAnalyticsEvent("brief");
   REVIEW_RETURN=document.activeElement;
   document.getElementById("deskMore").open=false;
   var res=LAST?JSON.parse(JSON.stringify(LAST)):null,c=activeCase(res),label=res?(res.title||res.mine):"Regional orientation";
