@@ -2225,47 +2225,40 @@ var idc=document.createElement("canvas"), idx=idc.getContext("2d",{willReadFrequ
 var ID_SCALE=0.25;
 
 var imageFailures=new Set();
-function loadImg(im,src,onp){
-  return new Promise(function(resolve,reject){
-    let attempt=0,objectURL=null,timer=0;
-    function cleanup(){
-      clearTimeout(timer);
-      im.onload=im.onerror=null;
-      if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}
-    }
-    function request(){
-      const fresh=attempt++>0||new URLSearchParams(location.search).has("retry");
+async function loadImg(im,src,onp){
+  for(let attempt=0;attempt<2;attempt++){
+    const controller=new AbortController();
+    let objectURL=null,timer=0,expired=false;
+    const deadline=new Promise(function(_,reject){
+      timer=setTimeout(function(){
+        expired=true;controller.abort();reject(new Error("Map image timed out"));
+      },25000);
+    });
+    try{
       const url=new URL(src,location.href);
+      const fresh=attempt>0||new URLSearchParams(location.search).has("retry");
       if(fresh)url.searchParams.set("retry",Date.now());
-      const xhr=new XMLHttpRequest();
-      let finished=false;
-      function fail(reason){
-        if(finished)return;
-        finished=true;cleanup();
-        imageFailures.add(src);
-        if(attempt<2){request();return}
-        reject(new Error(src+" "+reason));
-      }
-      xhr.open("GET",url.href);xhr.responseType="blob";xhr.timeout=25000;
-      xhr.onprogress=function(e){if(e.lengthComputable)onp(e.loaded/e.total)};
-      xhr.onload=function(){
-        if(xhr.status<200||xhr.status>=300||!xhr.response||!xhr.response.size){fail("returned an empty response");return}
-        objectURL=URL.createObjectURL(xhr.response);
-        im.onload=function(){
-          if(finished)return;
-          if(!im.naturalWidth){fail("could not be decoded");return}
-          finished=true;imageFailures.delete(src);cleanup();onp(1);resolve();
-        };
-        im.onerror=function(){fail("could not be decoded")};
-        timer=setTimeout(function(){fail("decoding timed out")},10000);
+      const work=(async function(){
+        const response=await fetch(url.href,{signal:controller.signal,cache:fresh?"reload":"default"});
+        if(!response.ok)throw new Error("Map image request failed");
+        const blob=await response.blob();
+        if(expired)throw new Error("Map image timed out");
+        if(!blob.size)throw new Error("Map image was empty");
+        objectURL=URL.createObjectURL(blob);
         im.src=objectURL;
-      };
-      xhr.onerror=function(){fail("request failed")};
-      xhr.ontimeout=function(){fail("request timed out")};
-      xhr.send();
+        await im.decode();
+        if(expired||!im.naturalWidth)throw new Error("Map image could not be decoded");
+      })();
+      await Promise.race([work,deadline]);
+      imageFailures.delete(src);onp(1);return;
+    }catch(error){
+      imageFailures.add(src);
+      if(attempt===1)throw error;
+    }finally{
+      expired=true;clearTimeout(timer);controller.abort();
+      if(objectURL)URL.revokeObjectURL(objectURL);
     }
-    request();
-  });
+  }
 }
 function retrySheet(){
   const url=new URL(location.href);
@@ -2296,6 +2289,7 @@ Promise.all([
   buildRasterAffines();
   ready=1; resize(); reset(true);
   document.getElementById("boot").classList.add("off");
+  document.getElementById("boot").setAttribute("aria-hidden","true");
   setTimeout(function(){document.body.classList.remove("loading")},40);
   requestAnimationFrame(tick);
   renderComposition();
