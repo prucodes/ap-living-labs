@@ -15,7 +15,7 @@
  *
  * Nothing here is written by the page and nothing leaves the device.
  */
-const BUILD = "b554b1a9b4";
+const BUILD = "92afdf8455";
 const SHELL_CACHE = "vmr-shell-" + BUILD;
 const TILE_CACHE = "vmr-tiles-v1";
 const ASSET_CACHE = "vmr-assets-" + BUILD;
@@ -109,11 +109,34 @@ async function cacheThenUpdate(req) {
   return hit || net;
 }
 
+async function freshManifest(req) {
+  const cache = await caches.open(ASSET_CACHE);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(req, { cache: "no-cache", signal: controller.signal });
+    if (res.ok) {
+      const data = await res.clone().json();
+      if (data.name && Array.isArray(data.icons)) {
+        await cache.put(req, res.clone()).catch(() => {});
+        return res;
+      }
+    }
+  } catch (error) { /* Use the previously working manifest offline. */ }
+  finally { clearTimeout(timer); }
+  return await cache.match(req) || new Response("Manifest unavailable", {status: 503});
+}
+
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;          /* never touch anyone else's */
+  if (url.pathname.endsWith("/release.json")) return;
+  if (url.pathname.endsWith("/manifest.webmanifest")) {
+    e.respondWith(freshManifest(req));
+    return;
+  }
   if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) {
     e.respondWith(freshFirst(req));
   } else if (url.pathname.includes("/t/")) {

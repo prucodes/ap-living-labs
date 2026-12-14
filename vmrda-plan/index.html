@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VMR Plan Reader</title>
+<meta name="vmr-release" content="92afdf8455">
 <!-- Layered map mark shared with the header. Inline icons keep the viewer self-contained. -->
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEoklEQVR4AbSXb2iVZRjGr/ew3Epbrpz7U1bqLMJSrECYi51ibv3BD2kw84sfKrCMhs0cyKbYosyyYWRzYIEWs0FmMLAmoidWmWAbrPyyrCyLVhN1y9BMe3t+z3je3r3neM423DjX+9zvc9/3dV3PnwNnMaX4y4/HCwvK4vWFZfHOgrLyARP7Y0P5wBBHvB7OFFKKRScL77t/TeyifjPzjb5UJnm5GvOflzvEoUY44Y5SBQby7qm4rnBB/EPf91+NFl2pd7jRQMtxBgaycy6+43ta4hLjNaKBluO3BqYuKF9Iwk2O94iWOw5rwPO8faMVnXnnLD3TWKPNe95S1dKHR9sujoOLGTO3u3403U4YceIfen9SybzZ1sRojZiL+WTMk6pGYgAxRAGx69nWtENgf+KIQOz6PHkTJrh02hHtmC9/Ttoqk2RlYeHenl7taWnVtoY3pAsXtKl5ncWKVctVubjCHg09pjXtB21zBy7/PWelCFdW/3/GiG/f2KLSnH6tvPca3XFDtj5pbbdCM267RQsfKRcjPZnvh5drDNjeYQ8njDhxOHn00BHVVt2s5w2Wzi/Qrqdu14H2hM4Ong2XBTFG2A0QTIaClAZKzA2PCrueMydPqXhytntV/rVXKWdCls7/dS6YiwaYmDl7VnTavqc00PHBXr3dsEX72vbaIm56S9NOrXn6RZ06d0nvHjqp/j//sbnNHT9r4sQcTSnKt+/Rx/fffme54IvmeI/xSAUaMdLc2GxvOTVcstqXajR1zlzNXXdYM+q+0ntdg7q6uEgYpMaBfkQBsZuPjikN3HpXSVB3rOuoLvX9oenFU+zlIvHQskVa37JBNRtX64UtDaqpX2Fz7BC7xc5FhcOccDgkGYgve1DLX14pxnATu1H76LPBsUzKnTRs27n9FZWl2lr3mqh1AnDAB4jdvBuTDCRaP9VnuzpU/nhVYMQVM0LO6lgl74AtZq5j58e8BkAUIAzn8W+OBTkXJBkggYkNi1YFRta3N9kdIQcQxAgmEAbMkQPsHj0II7pj7VbBSS6KlAbypt1k62hyztkRSCG3SfPARFgYQVZMrRNGnNhxmrZhnyQD00vna171YjHShAlIMEIn5JhAjHdAjDAgph444burl1hO+KgPI8nAj18eFsCAM0IDRsLHghhGGAHCmKQGYXqc8ORpN1rO0yd+YXoYkgyQxcCB19+0TRh5YPVzdkfIRY0gjCArJkeN60H4zIlf1d32keUiF0VKA64IIwASR8pIHjFEHTDBFrNqauhBuKttt1KtHA5gDPiDBJcDBiBhpAZygBiigBhhjoxVd5sVd2UQhkvyB80PEq9n6CX9EwPhY0EMI2FhV5NuxWEVT16P+UGijvBkptiJMGKAFbvtZi5Tfzhv/mfoiP2bpe3hyZHGiHWbrQZdI9ruZGYvS+/H+hOJPvOruC45nXmGrQaZK1NUeN4rfYnEcXMJpb7Og5s8X7tTlI3LFFq/dx5cC7k1QPD3+awnSBCPJ9BAy2kEBk5/vX+g74vEY2M9DkeYboQbDbRcXWDATXAc5mIWmfcGT/qc76qJx/jxB4c41AAn3FGi/wAAAP//NertEgAAAAZJREFUAwAAOFKHZ0v2EwAAAABJRU5ErkJggg==">
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%20width%3D%2240%22%20height%3D%2240%22%20fill%3D%22none%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%23173c40%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M6%2024%2020%2032%2034%2024%22%20stroke%3D%22%2359b0ae%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M6%2019%2020%2027%2034%2019%22%20stroke%3D%22%2396efcf%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M6%2014%2020%206%2034%2014%2020%2022Z%22%20fill%3D%22%23a4ebd4%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22m11%2017%208-3%202-5%206%201M19%2014l6%205%22%20stroke%3D%22%231a5456%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2219%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23ffd383%22%20stroke%3D%22%23194447%22%20stroke-width%3D%221.4%22%2F%3E%0A%20%20%20%20%3C%2Fsvg%3E">
@@ -1355,6 +1356,11 @@
   .analytics-settings{padding:13px;border:1px solid var(--line);border-radius:10px;margin:16px 0}
   .analytics-settings h3{margin-top:0}.analytics-settings p{margin:8px 0}
   .analytics-notice{position:fixed;z-index:2147483647;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);margin:0;max-width:90vw;width:max-content;box-shadow:0 8px 32px #0007;border:1px solid #6caf9d;border-radius:12px;padding:12px 18px;background:#12342f;color:#e0fff2;font:14px/1.45 system-ui;text-align:center;pointer-events:none}
+  #appUpdate{position:fixed;z-index:110;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);padding:13px 16px;background:#12352f;border:1px solid #599583;border-radius:16px;box-shadow:0 15px 45px #0007;color:#e3fff0}
+  #appUpdate[hidden]{display:none}
+  #appUpdate strong{font-size:14px}#appUpdate p{font-size:12px;color:#c0dacf;margin:3px 0 0}
+  #appUpdate .workspace-button{min-height:40px}
+  @media(max-width:390px){#appUpdate{gap:8px;padding:11px}#appUpdate .workspace-button{padding:8px}}
 </style>
 </head>
 <body class="loading">
@@ -1390,6 +1396,7 @@
     <button id="terrBtn" aria-pressed="false" onclick="toggleTerr()">Shaded relief</button>
     <button onclick="toggleMeas(true)">Measure distance &amp; area</button>
     <button onclick="toggleImm(true)">Full screen map</button>
+    <button onclick="checkAppUpdate(true);toggleDrawer()">Check for app updates</button>
     <button onclick="briefOverview()">Show the whole region</button>
     <button onclick="toggleBrief(false);toggleDrawer()">Sources &amp; limitations</button>
   </div></details>
@@ -1533,6 +1540,11 @@
         plan reaches the public as a picture. This page is that picture, read as far
         as it can be read.</p>
 
+      <section class="analytics-settings" aria-labelledby="appUpdateTitle"><h3 id="appUpdateTitle">App updates</h3>
+        <p>The app checks for new versions when you open or return to it.</p>
+        <p id="appUpdateStatus" role="status">Updates apply on your next visit, or choose Update now when available.</p>
+        <button id="appUpdateCheck" class="workspace-button" onclick="checkAppUpdate(true)">Check for updates</button>
+      </section>
       <section class="analytics-settings" aria-labelledby="analyticsTitle"><h3 id="analyticsTitle">Visit counting</h3>
         <p id="analyticsStatus" role="status">Basic visit and feature counts via GoatCounter.</p>
         <p>Map coordinates, search terms and private notes are excluded from analytics.</p>
@@ -1708,6 +1720,7 @@
     <div class="mmenu" id="mmenu">
       <button data-start-bay onclick="visitRecord('bay')">Bay Tech City</button>
       <button onclick="mMenu(0);openTracker()">Notification tracker</button>
+      <button onclick="mMenu(0);toggleDrawer();checkAppUpdate(true)">Check for app updates</button>
       <button onclick="mMenu(0);toggleTanks()">Site checks</button>
       <button onclick="mMenu(0);toggleImm(true)">Full screen map</button>
       <button onclick="mMenu(0);mLocate()">Use where I am</button>
@@ -5201,11 +5214,6 @@ function announce(msg){document.getElementById("readStatus").textContent=msg}
 /* Installable and offline. Registered late so it never competes with the sheet
    for the first paint, and only over http(s): from a file:// URL the page does
    not work at all. */
-if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
-  addEventListener("load", function(){
-    setTimeout(function(){ navigator.serviceWorker.register("sw.js").catch(function(){}) }, 2500);
-  });
-}
 function readingChanged(res){
   var c=activeCase(res);REVIEW_ACTIVE=c?c.id:null;renderBrief();satThumbnail();
   announce((res.title?res.title+". ":"")+(res.hit?res.hit.raw:"No readable zone colour")+". "+VERSIONS[VER].label+". Placement is approximate to 200 metres. Median area error is 43 percent.");
@@ -5341,6 +5349,106 @@ document.getElementById("deskMore").addEventListener("click",function(e){if(e.ta
 document.addEventListener("pointerdown",function(e){var d=document.getElementById("deskMore");if(!d.contains(e.target))d.open=false});
 document.getElementById("airportJump").hidden=!GSITES.some(g=>g.id==="COR-148");
 if(!MOBILE&&!location.hash)toggleBrief(true);
+
+</script>
+<aside id="appUpdate" aria-label="App update available" hidden>
+  <div><strong>New version ready</strong><p aria-live="polite">Update now reloads the app.</p></div>
+  <button class="workspace-button primary" id="applyAppUpdate" onclick="applyAppUpdate()">Update now</button>
+  <button class="workspace-button" aria-label="Dismiss update notice" onclick="document.getElementById('appUpdate').hidden=true">×</button>
+</aside>
+<script>
+/* Fresh releases are checked after startup, on return and while in use.
+   An open reading is never reloaded without the user's Update now action. */
+(function(){
+  const current=document.querySelector('meta[name="vmr-release"]').content;
+  let registration=null,lastCheck=0,checking=false,latest=null;
+  const banner=document.getElementById("appUpdate");
+  const status=document.getElementById("appUpdateStatus");
+  const button=document.getElementById("applyAppUpdate");
+  function describe(text,message=text){status.textContent=text;banner.querySelector("p").textContent=message}
+  function show(version){
+    latest=version;banner.hidden=false;
+    describe("A new version is available. Saved readings remain on this device.","Update now reloads the app.");
+  }
+  window.checkAppUpdate=async function(manual=false){
+    if(checking||document.visibilityState==="hidden")return;
+    if(!navigator.onLine){
+      if(manual)describe("You are offline. Your saved version remains available.");
+      return;
+    }
+    if(!manual&&Date.now()-lastCheck<60000)return;
+    checking=true;lastCheck=Date.now();
+    if(manual)describe("Checking for updates…");
+    try{
+      if(registration)registration.update().catch(()=>{});
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+      let response;
+      try{
+        response=await fetch("release.json",{cache:"no-store",signal:controller.signal});
+        if(!response.ok)throw Error("Release unavailable");
+        const release=await response.json();
+        if(!/^[a-f0-9]{10}$/.test(release.version))throw Error("Invalid release");
+        if(release.version!==current)show(release.version);
+        else if(manual)describe("You have the latest version.");
+      }finally{clearTimeout(timeout)}
+    }catch(error){
+      if(manual)describe("Could not check for updates. Try again when connected.");
+    }finally{checking=false}
+  };
+  window.applyAppUpdate=async function(){
+    if(!latest)return;
+    const target=latest;
+    button.disabled=true;button.textContent="Preparing…";
+    try{
+      const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+      let html;
+      try{
+        const url=new URL("index.html",location.href);
+        url.searchParams.set("release",target);
+        const response=await fetch(url.href,{cache:"reload",signal:controller.signal});
+        if(!response.ok)throw Error("New page unavailable");
+        html=await response.text();
+      }finally{clearTimeout(timeout)}
+      const marker=html.match(/<meta name="vmr-release" content="([a-f0-9]{10})">/);
+      if(!marker||marker[1]!==target){
+        describe("The update is still arriving. Try Update now again shortly.");return;
+      }
+      if(registration)registration.update().catch(()=>{});
+      const url=new URL("index.html",location.href);
+      url.search=location.search;url.hash=location.hash;
+      url.searchParams.delete("retry");url.searchParams.set("release",target);
+      location.replace(url.href);
+    }catch(error){
+      describe("Update could not be loaded. Your current app is still available.");
+    }finally{button.disabled=false;button.textContent="Update now"}
+  };
+  const clean=new URL(location.href);
+  if(clean.searchParams.get("release")===current){
+    clean.searchParams.delete("release");
+    history.replaceState(null,"",clean.pathname+clean.search+clean.hash);
+  }
+  function resume(){if(document.visibilityState==="visible")checkAppUpdate()}
+  document.addEventListener("visibilitychange",resume);
+  window.addEventListener("online",()=>checkAppUpdate(true));
+  setInterval(()=>checkAppUpdate(),300000);
+  function begin(){
+    if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+      navigator.serviceWorker.addEventListener("controllerchange",()=>{lastCheck=0;checkAppUpdate()});
+      navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(reg){
+        registration=reg;
+        reg.addEventListener("updatefound",function(){
+          const worker=reg.installing;
+          if(worker)worker.addEventListener("statechange",function(){
+            if(worker.state==="activated"){lastCheck=0;checkAppUpdate()}
+          });
+        });
+      }).catch(()=>{});
+    }
+    checkAppUpdate();
+  }
+  if(document.readyState==="complete")setTimeout(begin,2500);
+  else window.addEventListener("load",()=>setTimeout(begin,2500),{once:true});
+})();
 
 </script>
 </body>
