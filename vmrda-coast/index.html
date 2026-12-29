@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092828">
+<title>Vizag Coast · Digital twin pilot | VMR Plan Reader</title>
+<link rel="icon" href="../vmrda-plan/app-icon-192-v2.png">
+<link rel="stylesheet" href="coast.css?v=0a572612db">
+<link rel="modulepreload" href="coast.js?v=0a572612db">
+<link rel="modulepreload" href="land.js?v=0a572612db">
+<link rel="preload" as="fetch" crossorigin fetchpriority="high" href="places.json?v=0a572612db">
+<link rel="preload" as="fetch" crossorigin fetchpriority="high" href="../vmrda-plan/works/detail/-1_0.jpg">
+
+</head>
+<body>
+<main aria-label="Vizag coast digital twin">
+<div id="world" tabindex="0" aria-label="3D map. Drag to orbit, Shift drag to pan, scroll to zoom. Use arrow keys to rotate, plus and minus to zoom. Select a building to see its sources."></div>
+<div id="pins"></div><div id="marker" hidden aria-hidden="true"></div>
+<header>
+<a href="../vmrda-plan/" class="brand" title="Back to VMR Plan Reader"><img src="../vmrda-plan/app-icon-192-v2.png" width="39" height="39" alt=""><span>Vizag Coast<small>Digital twin pilot</small></span></a>
+<div id="location" role="group" aria-label="Fly to locality"><button data-stop="0">Rushikonda</button><button data-stop="4">Madhurawada</button></div>
+<div class="links"><button id="info" data-icon="info" aria-label="Sources and limits"><span>Sources</span></button><a href="../vmrda-plan/" class="exit" data-icon="back" aria-label="Back to plan reader"><span>Plan reader</span></a></div>
+</header>
+<div id="viewModes" role="group" aria-label="Map view">
+<button data-mode="model" data-icon="cube">3D model</button><button data-mode="photo" data-icon="image">Imagery</button><button data-mode="height" data-icon="layers">Heights</button>
+</div>
+<button id="dates" data-icon="dates" disabled>Compare dates</button>
+<button id="inspectCentre" hidden>Inspect centre</button>
+<div id="key" hidden><span>OSM height</span><span>Levels proxy</span><span>2023 model</span><span>Unknown</span></div>
+<div id="imagery" hidden>Sentinel-2 mosaic · 2025–26</div>
+<aside id="tools" aria-label="Camera and layers">
+<button id="north" aria-label="Face north" title="Face north"><b>N</b><svg viewBox="0 0 24 24" width="22" height="22"><path fill="#137268" d="M12 1L4 21L12 16Z"/><path fill="#73cbbb" d="M12 1L20 21L12 16Z"/></svg></button>
+<div><button data-icon="plus" aria-label="Zoom in" id="closer"></button><button data-icon="minus" aria-label="Zoom out" id="further"></button><button data-icon="top" aria-label="Switch between top and angled views" title="Top or angled view" id="top"></button></div>
+<button id="settings" data-icon="tune" aria-label="Map layers and help" title="Map layers and help" aria-expanded="false"></button>
+</aside>
+<section class="panel" id="options" hidden>
+<div class="row"><h2>Map layers</h2><button data-icon="x" id="closeSettings" aria-label="Close layers"></button></div>
+<label>Place names<input type="checkbox" id="names" checked></label>
+<label>Buildings<input type="checkbox" id="buildings" checked></label>
+<label>Roads &amp; paths<input type="checkbox" id="roads" checked></label>
+<label>Tree canopy<input type="checkbox" id="canopy" checked></label>
+<p id="help">Drag to orbit. Shift-drag or use two fingers to pan. Scroll or pinch to zoom. Select a roof for its source.</p>
+<button id="reset" data-icon="fit">Reset camera</button>
+</section>
+<section id="card" class="panel">
+<div id="tour">
+<div class="row"><button id="allPlaces" data-icon="pin">Explore places</button><span class="row"><a id="mapped" target="_blank" rel="noopener" href="https://www.openstreetmap.org/" data-icon="out" aria-label="Open place on OpenStreetMap">OSM</a><span id="counter"></span></span></div>
+<h1 id="title" aria-live="polite">Rushikonda</h1>
+<p id="question">Explore the coast and the neighbourhoods inland.</p>
+<div id="steps" role="group" aria-label="Tour chapters"></div>
+<div class="row actions"><button id="play" class="primary" data-icon="play">Play tour</button><button id="prev" data-icon="left" aria-label="Previous stop"></button><button id="next" data-icon="right" aria-label="Next stop"></button><a id="plan" href="../vmrda-plan/" data-icon="out">Read plan</a></div>
+</div>
+<div id="inspect" hidden>
+<div class="row"><strong id="kind"></strong><button id="dismiss" data-icon="x" aria-label="Return to tour"></button></div>
+<h2 id="feature"></h2><p id="desc" aria-live="polite"></p><small id="position"></small>
+<div class="row actions"><a id="pointPlan" class="primary" href="../vmrda-plan/" data-icon="out">Read plan</a><button data-icon="share" id="share">Copy link</button><a id="source" href="#" data-icon="info" aria-label="View original source" target="_blank" rel="noopener"></a></div>
+</div>
+</section>
+<div id="credit"><span>Indicative model · Bay Tech City boundary unverified</span><button id="attribution">© OSM · Google Research · Copernicus · Meta/WRI</button></div>
+<div id="status" role="status">Opening coast…</div>
+<div id="notice" hidden role="alert"><span></span> <a href="">Retry</a></div>
+<noscript><div class="panel" style="margin:120px 8px">Enable JavaScript for the interactive model. <a href="../vmrda-plan/works/detail/-1_0.jpg">Open satellite image</a></div></noscript>
+</main>
+<dialog id="compare" aria-labelledby="compare-title">
+<div class="row"><div><small>Sentinel-2 · 10 m imagery</small><h2 id="compare-title">Compare dates</h2></div><button data-close data-icon="x" aria-label="Close comparison"></button></div>
+<div id="compareBox">
+ <canvas id="split" aria-label="Satellite image comparison. The ring marks the same point in both images."></canvas>
+ <div id="compareState" role="status"></div>
+ <div id="seam"><b>‹ ›</b></div>
+ <input type="range" min="0" max="100" value="45" aria-label="Reveal earlier image" id="reveal">
+ <span id="earlier"></span><span id="later">22 Nov 2026</span><span id="scale"></span>
+</div>
+<div id="compareTools">
+ <label>Compare with <select id="year"><option value="20251114">14 Nov 2025</option><option value="20231108">8 Nov 2023</option></select></label>
+ <div><button data-icon="minus" aria-label="Zoom images out" id="shrink"></button><button data-icon="plus" aria-label="Zoom images in" id="enlarge"></button></div>
+</div>
+<p id="advice"></p>
+<p class="byline">Contains modified Copernicus Sentinel data 2023, 2025, 2026. <a href="history.json?v=0a572612db" target="_blank" rel="noopener">Scene records ↗</a></p>
+</dialog>
+<dialog id="places">
+<div class="row"><h2>Explore places</h2><button data-close data-icon="x" aria-label="Close places"></button></div>
+<p>Choose a mapped reference. These points do not define Bay Tech City.</p>
+<div id="choices"></div>
+</dialog>
+<dialog id="sources">
+<div class="row"><h2>What’s in this model?</h2><button data-close data-icon="x" aria-label="Close sources"></button></div>
+<p class="lead">A snapshot assembled from public data of different dates. Check the imagery and open a footprint to see what supports it. Gaps can mean missing data.</p>
+<h3>For a planning review</h3>
+<p>Use <b>Read plan</b> to open this point on the published sheet. Allow ±200 m for placement and 43% median area recovery error. The model cannot establish parcel limits, permission or the extent of Bay Tech City. A signed schedule and boundary map are still needed. <a href="../vmrda-plan/#notices">Open notification tracker ↗</a></p>
+<h3>Streets, shore and buildings</h3>
+<p>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://download.geofabrik.de/asia/india/southern-zone.html">Geofabrik Southern Zone</a>, 27 Dec 2026 extract. Labels use mapped points or representative points on features. Road widths, roof finishes, lighting and water colour are illustrative.</p>
+<p><a href="https://sites.research.google/gr/open-buildings/">Google Research Open Buildings v3</a> via <a href="https://source.coop/cholmes/google-open-buildings">Source Cooperative</a>. May 2023 detections supplement mapped outlines. We screen by score and omit overlaps with mapped buildings, roads and selected other features. Roof detections can be shifted, merged, outdated or incorrect.</p>
+<h3>How to read heights</h3>
+<p>First choice is a mapped height. Otherwise mapped levels use a 3.1 m per storey assumption, followed by screened estimates from <a href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1">Google Research Open Buildings Temporal v1</a> (2023). Flat outlines have no supported height. The surface can already include roofs and trees. Do not use the model to measure heights or clearances.</p>
+<p>Download the derived database under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a href="blocks.json?v=0a572612db" download>Building outlines</a> · <a href="places.json?v=0a572612db" download>Places and linework</a></p>
+<h3>Compare dates</h3>
+<p><a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Sentinel-2 L2A</a> via Earth Search. Matched November views use original RGB samples from the same 10 m grid. The centre ring marks your reference point. Clouds, haze, tides and shadows can vary. <a href="history.json?v=0a572612db">Scene records</a></p>
+<h3>Land and vegetation</h3>
+<p>Contains modified Copernicus Sentinel data 2023 and 2025–26. The 10 m Sentinel-2 backdrop prioritises 22 Nov 2026 with other dates to fill gaps. <a href="../vmrda-plan/works/detail/sources.json">Source records</a></p>
+<p>Tree symbols represent filtered canopy samples from <a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/">Meta and WRI canopy heights v2</a> (2026), source imagery © 2016 Vantor, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The display grid is averaged to 8 m. Individual trees are illustrative.</p>
+<p class="legal">Terrain produced using <a href="https://registry.opendata.aws/copernicus-dem/">Copernicus WorldDEM-30</a> © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>
+</dialog>
+<script>
+document.querySelector('#notice a').onclick=e=>{e.preventDefault();location.reload()};
+window.delayWarning=setTimeout(function(){document.querySelector('#status').hidden=true;const n=document.querySelector('#notice');n.hidden=false;n.querySelector('span').textContent='Map taking longer than expected.'},12000);
+</script>
+<script type="module">
+import('./coast.js?v=0a572612db').catch(async()=>{
+ await new Promise(resolve=>setTimeout(resolve,350));
+ await import('./coast.js?v=0a572612db&retry=1');
+}).catch(()=>{
+ clearTimeout(window.delayWarning);
+ document.querySelector('#status').hidden=true;
+ document.querySelector('#notice').hidden=false;
+ document.querySelector('#notice span').textContent='Could not start the map.';
+});
+</script>
+</body></html>

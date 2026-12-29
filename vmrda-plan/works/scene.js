@@ -1,7 +1,7 @@
-import * as T from './three-160.js?v=202e9dc4e0';
-import {ground} from './ground.js?v=202e9dc4e0';
-import {city,makeContext} from './streets.js?v=202e9dc4e0';
-import {contextWindow} from './coverage.js?v=202e9dc4e0';
+import * as T from './three-160.js?v=0a572612db';
+import {ground} from './ground.js?v=0a572612db';
+import {city,makeContext} from './streets.js?v=0a572612db';
+import {contextWindow} from './coverage.js?v=0a572612db';
 const rad=Math.PI/180,clamp=T.MathUtils.clamp,lerp=T.MathUtils.lerp;
 // A rejected or hung module request can live in the document's module
 // registry. A new URL on a second attempt gives Retry a real network path.
@@ -31,18 +31,19 @@ function free(root){
 }
 export async function engine(host,sites,sheet,act,stopSignal){
  const $=sel=>host.querySelector(sel),canvas=$('canvas'),pins=$('.vw-pins');
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+ const mobile=innerWidth<800||navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<768;
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'high-performance'});
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.5,180000);
  // Optional height estimates must never block the street layer.
- const source=new AbortController(),limit=setTimeout(()=>source.abort(),7000);
+ const source=new AbortController(),limit=setTimeout(()=>source.abort(),16000);
  const cancelEstimates=()=>source.abort();
  stopSignal.addEventListener('abort',cancelEstimates,{once:true});
- const estimates=fetch(new URL('vizag-heights.json',import.meta.url),{signal:source.signal})
+ const estimates=fetch(new URL('vizag-heights.json',import.meta.url),{signal:source.signal,priority:'low'})
    .then(r=>r.ok?r.json():{}).catch(()=>({})).finally(()=>{
      clearTimeout(limit);stopSignal.removeEventListener('abort',cancelEstimates);
    });
  let map;
- try{map=await ground(T,sites,sheet,stopSignal)}
+ try{map=await ground(T,sites,sheet,stopSignal,()=>change(),()=>act('overlay-error'))}
  catch(e){renderer.dispose();throw e}
  if(stopSignal.aborted){free(map.group);map.dispose();renderer.dispose();return}
  const signal=stopSignal,anchor={},objects={},shots={},nodes={},base=new T.Group();
@@ -62,8 +63,8 @@ export async function engine(host,sites,sheet,act,stopSignal){
  }
  flag('trial','Compare');flag('point','Go here');flag('here','Selected point');
  const cast=new T.Raycaster(),sun=new T.DirectionalLight(0xffe3bd,2.85);
- sun.castShadow=true;sun.shadow.mapSize.set(innerWidth>750?2048:1024,innerWidth>750?2048:1024);
- renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<800?1.7:1.5));
+ sun.castShadow=true;sun.shadow.mapSize.set(mobile?1024:2048,mobile?1024:2048);
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.25:1.5));
  renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  scene.fog=new T.FogExp2(0xb8d5d9,.00031);
  scene.add(map.group,sun,sun.target,base,new T.HemisphereLight(0xd7edff,0xc9dddb,1.33));
@@ -94,7 +95,12 @@ export async function engine(host,sites,sheet,act,stopSignal){
  let clock=0,last=0,w=0,h=0,frame=0,active='',flight,frozen=false,preview=null,context=null,dirty=true;
  let pin=null,local,windowAt,loading,timer,geoTurn=0,highlight=null;
  let district=false,layer=true,buildings=true,mode='orbit',motion=false,light='sun',savedContext;
- const change=()=>{if(!signal.aborted&&!frame)frame=requestAnimationFrame(paint)};
+ let lastShadow=0;
+ const change=()=>{if(!signal.aborted&&!frame&&!frozen)frame=requestAnimationFrame(now=>{
+   try{paint(now)}catch(error){
+     console.warn('3D drawing failed',error);frozen=true;act('fallback');
+   }
+ })};
  const density=()=>Math.max(1,1.46/Math.max(.56,camera.aspect));
  const overview=()=>({x:-2000,z:-1350,y:0,a:-23,e:54,d:65000*Math.max(1,.93/camera.aspect)});
  function project(id){
@@ -285,7 +291,8 @@ export async function engine(host,sites,sheet,act,stopSignal){
    sun.intensity=long?3.7:2.45;
    sun.color.set(long?0xffddac:0xfffcf2);
    const extent=Math.min(1600,Math.max(170,d*.82));
-   if(dirty||flight){
+   if(dirty||flight&&(!mobile||now-lastShadow>=100)){
+     lastShadow=now;
      sun.position.set(x+extent*1.3,high+extent*(long?.84:1.75),z+extent*(long?-.45:-.65));
      sun.target.position.set(x,high,z);
      Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:.1,far:extent*4});
@@ -322,7 +329,7 @@ export async function engine(host,sites,sheet,act,stopSignal){
    motion=on;$('.vw-tools [data-do=orbit]').setAttribute('aria-pressed',String(on));
    last=performance.now();change();
  }
- function interrupt(){host.dataset.flying='false';flight=null;spin(false)}
+ function interrupt(){host.dataset.flying='false';flight=null;dirty=true;spin(false)}
  function adjust(dx,dy,factor=1,pan=false){
   interrupt();
   if(model){model.adjust(dx,dy,factor);change();return}

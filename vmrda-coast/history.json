@@ -1,0 +1,152 @@
+{
+  "attribution": "Contains modified Copernicus Sentinel data 2023, 2025, 2026. Sentinel-2 L2A via Element 84 Earth Search and AWS.",
+  "collection": "sentinel-2-l2a",
+  "mgrs": "44QQE",
+  "orbit": "R076",
+  "crs": "EPSG:32644",
+  "bounds": [
+    746900,
+    1966200,
+    755500,
+    1973600
+  ],
+  "affine": [
+    10,
+    0,
+    746900,
+    0,
+    -10,
+    1973600
+  ],
+  "width": 860,
+  "height": 740,
+  "pixelSize": 10,
+  "cornersWgs84": {
+    "nw": [
+      83.32960082352419,
+      17.8361862466297
+    ],
+    "ne": [
+      83.41069352782372,
+      17.83520162281322
+    ],
+    "se": [
+      83.4097957884017,
+      17.76837382983797
+    ],
+    "sw": [
+      83.32873321521234,
+      17.769354525124452
+    ]
+  },
+  "processing": "Original 10 m RGB true-colour image window encoded losslessly. No masks, edits, resampling or registration shifts. Local 20 m scene classification used for screening only.",
+  "sclDefinition": "Fractions use every 20 m SCL cell in the display window as the denominator. Classes 8, 9 and 10 flag cloud or cirrus. Class 3 flags cloud shadows. Unflagged locations may still have cloud, haze or shadow.",
+  "limitations": "Matched November windows. Lighting, haze, weather, viewing geometry and processing baselines can affect appearance. Images alone do not establish site changes or approvals.",
+  "scenes": [
+    {
+      "id": "S2B_44QQE_20231108_0_L2A",
+      "file": "20231108.png",
+      "date": "2023-11-08",
+      "time": "2023-11-08T05:03:57.547000Z",
+      "platform": "sentinel-2b",
+      "product": "S2B_MSIL2A_20231108T045009_N0509_R076_T44QQE_20231108T070359.SAFE",
+      "baseline": "05.09",
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_44QQE_20231108_0_L2A",
+      "tci": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/44/Q/QE/2023/11/S2B_44QQE_20231108_0_L2A/TCI.tif",
+      "classification": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/44/Q/QE/2023/11/S2B_44QQE_20231108_0_L2A/SCL.tif",
+      "scl": {
+        "resolution": 20,
+        "countsByClass": [
+          0,
+          0,
+          0,
+          139,
+          25977,
+          109252,
+          22881,
+          443,
+          374,
+          34,
+          0,
+          0
+        ],
+        "total": 159100,
+        "cloud": 408,
+        "shadow": 139,
+        "fractionUnflagged": 0.99656191
+      },
+      "sha256": "b05b32cd900501b0f278b2796464589792b0bf9c63b92bb23774bdf93c746e9b",
+      "rgbPlanarSha256": "7eb33912e4402870f6f14024f6fc02fc54b9b72103bca88ef20e696cc8ad5023"
+    },
+    {
+      "id": "S2A_44QQE_20251114_0_L2A",
+      "file": "20251114.png",
+      "date": "2025-11-14",
+      "time": "2025-11-14T05:04:10.005000Z",
+      "platform": "sentinel-2a",
+      "product": "S2A_MSIL2A_20251114T045231_N0511_R076_T44QQE_20251114T071709.SAFE",
+      "baseline": "05.11",
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_44QQE_20251114_0_L2A",
+      "tci": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/44/Q/QE/2025/11/S2A_44QQE_20251114_0_L2A/TCI.tif",
+      "classification": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/44/Q/QE/2025/11/S2A_44QQE_20251114_0_L2A/SCL.tif",
+      "scl": {
+        "resolution": 20,
+        "countsByClass": [
+          0,
+          0,
+          25,
+          0,
+          96584,
+          39270,
+          23076,
+          132,
+          13,
+          0,
+          0,
+          0
+        ],
+        "total": 159100,
+        "cloud": 13,
+        "shadow": 0,
+        "fractionUnflagged": 0.99991829
+      },
+      "sha256": "32e22775e856d3a1999820b0edead134920012eec89e90b2ef6327162f55d1d5",
+      "rgbPlanarSha256": "111a4d71881b82de9c43509b096197da6a1c7f2bb96b675c1c5b7069116d47ba"
+    },
+    {
+      "id": "S2B_44QQE_20261122_0_L2A",
+      "file": "20261122.png",
+      "date": "2026-11-22",
+      "time": "2026-11-22T05:03:57.246000Z",
+      "platform": "sentinel-2b",
+      "product": "S2B_MSIL2A_20261122T045119_N0513_R076_T44QQE_20261122T082854.SAFE",
+      "baseline": "05.13",
+      "url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_44QQE_20261122_0_L2A",
+      "tci": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/44/Q/QE/2026/11/S2B_44QQE_20261122_0_L2A/TCI.tif",
+      "classification": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/44/Q/QE/2026/11/S2B_44QQE_20261122_0_L2A/SCL.tif",
+      "scl": {
+        "resolution": 20,
+        "countsByClass": [
+          0,
+          0,
+          213,
+          2,
+          96161,
+          39382,
+          23078,
+          262,
+          2,
+          0,
+          0,
+          0
+        ],
+        "total": 159100,
+        "cloud": 2,
+        "shadow": 2,
+        "fractionUnflagged": 0.99997486
+      },
+      "sha256": "85c0e4ac71e71e49c545f9f3467486e2640e1b70f7d5cada6b9965272971fd09",
+      "rgbPlanarSha256": "1cee1d931f4dadc524aa72ba26f06fe00af2b9bf81610cd51e026d58feadf47a"
+    }
+  ]
+}

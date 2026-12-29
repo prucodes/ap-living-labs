@@ -1,6 +1,6 @@
 // Metres east, up, south. The mesh is a presentation aid only. Point readings
 // must run through identify() on the actual sheet, never a projected texture.
-import {relief,tileKey} from './relief.js?v=202e9dc4e0';
+import {relief,tileKey} from './relief.js?v=0a572612db';
 const X=105900,Z=110650,LON=83.399,LAT=17.829;
 const point=(lon,lat)=>[(lon-LON)*X,(LAT-lat)*Z];
 const [west,north]=point(82.15,18.62),[east,south]=point(83.98,17.08);
@@ -197,19 +197,21 @@ async function elevations(signal){
   }
   return read(false);
 }
-export async function ground(T,sites,sheet,signal){
+export async function ground(T,sites,sheet,signal,redraw,overlayFailed){
+ // Use a small regional texture. The local image for each stop remains full detail.
+ const image=file=>new T.ImageLoader().setCrossOrigin(undefined).loadAsync(new URL(file,import.meta.url).href);
  const anchors={};
  for(const [id,s] of Object.entries(sites))anchors[id]=[...point(s.lon,s.lat),({port:145,rail:307,hill:98,air:440})[id]||40];
  const [field,sat]=await Promise.all([
    elevations(signal),
-   sheet?.sat?.naturalWidth?sheet.sat:new T.ImageLoader().loadAsync(new URL('../basemap.jpg',import.meta.url).href)
+   sheet?.sat?.naturalWidth?sheet.sat:image('region-overview.jpg').catch(()=>image('../basemap.jpg'))
  ]);
  let {geometry,height}=mesh(T,field,anchors);
  const group=new T.Group();
  const small=typeof innerWidth==='number'&&(innerWidth<850||navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<768);
  const mosaic=texture(T,sat,small?2048:3584);
- const hasPlan=!!(sheet?.image?.naturalWidth&&sheet.ll);
- const display=hasPlan?texture(T,sheet.image,small?2816:4096):mosaic;
+ let hasPlan=!!(sheet?.image?.naturalWidth&&sheet.ll);
+ let display=hasPlan?texture(T,sheet.image,small?2816:4096):mosaic;
  const u={
    surfaceGrain:{value:grain(T)},mosaic:{value:mosaic},displayPlan:{value:display},localPlan:{value:display},
    aerial:{value:mosaic},hasAir:{value:0},aerialBounds:{value:new T.Vector4(0,0,1,1)},
@@ -221,6 +223,29 @@ export async function ground(T,sites,sheet,signal){
  const surface=new T.Mesh(geometry,groundMaterial(T,u));
  surface.name='Vizag · active plan and satellite';surface.receiveShadow=true;group.add(surface);
  let closed=false,key='',seq=0,local;
+ let target=null,requested=0,loadingPlan;
+ // For a direct tour, fetch the display-only overlay only on demand. Always
+ // use the dimensions of the source raster with its own affine transform.
+ async function enableOverlay(){
+   let timer;
+   try{
+     const img=await Promise.race([image(sheet.preview),new Promise((_,reject)=>{
+       timer=setTimeout(()=>reject(Error('Overlay timed out')),12000);
+     })]);
+     if(closed)return;
+     display=texture(T,img,small?2816:4096);
+     u.displayUV.value=transform(T,inverse(sheet.ll),...sheet.extent);
+     u.displayPlan.value=u.localPlan.value=display;
+     hasPlan=true;
+     if(requested){u.planWeight.value=requested;detail(target).then(redraw);redraw()}
+   }catch{if(!closed&&requested)overlayFailed()}
+   finally{loadingPlan=null;clearTimeout(timer)}
+ }
+ function locate(id){
+   target=id;
+   if(!requested||!hasPlan){seq++;u.hasLocal.value=0;return Promise.resolve()}
+   return detail(id);
+ }
  async function detail(id){
    const request=++seq;
    const spec=sheet?.tiles;
@@ -255,7 +280,7 @@ export async function ground(T,sites,sheet,signal){
    if(candidate===active||closed)return;
    // Prefer local detail, but retain the regional mesh if it is slow.
    let timeout;
-   const limit=new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),5000)});
+   const limit=new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),sheet.preview?9500:5000)});
    const next=await Promise.race([relief(T,candidate).catch(()=>null),limit]);
    clearTimeout(timeout);
    if(request!==turn||closed||cancelled())return;
@@ -273,7 +298,12 @@ export async function ground(T,sites,sheet,signal){
    closed=true;seq++;local?.dispose();mosaic.dispose();u.surfaceGrain.value.dispose();
    if(display!==mosaic)display.dispose();
  }
- return {group,height:(x,z)=>height(x,z),canopy:(x,z)=>patch?.canopy(x,z),get recent(){return patch?.recent},focus,detail,dispose,blend(fraction){
-   u.planWeight.value=hasPlan&&Number.isFinite(fraction)?Math.max(0,Math.min(1,fraction)):0;
+ return {group,height:(x,z)=>height(x,z),canopy:(x,z)=>patch?.canopy(x,z),get recent(){return patch?.recent},focus,detail:locate,dispose,blend(fraction){
+   const before=requested;
+   requested=Number.isFinite(fraction)?Math.max(0,Math.min(1,fraction)):0;
+   u.planWeight.value=hasPlan?requested:0;
+   if(!requested){seq++;u.hasLocal.value=0}
+   else if(!hasPlan&&sheet?.preview&&!loadingPlan)loadingPlan=enableOverlay();
+   else if(hasPlan&&!before&&target)detail(target).then(redraw);
  }};
 }

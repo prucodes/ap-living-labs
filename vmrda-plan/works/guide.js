@@ -18,6 +18,10 @@ const symbol={
  play:'M7 4L19 12 7 20Z',pause:'M8 5V19 M16 5V19',prev:'M15 5L8 12 15 19',next:'M9 5L16 12 9 19'
 };
 const icon=k=>'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"><path d="'+symbol[k]+'"/></svg>';
+export function coastLink(key=''){
+ const stop=key==='bay'?'madhurawada':key==='rush'?'rushikonda':'';
+ return '<a class="twin-entry" href="../vmrda-coast/'+(stop?'#'+stop:'')+'"><span>Coastal digital twin <em>Pilot</em><small>Rushikonda · Madhurawada</small></span>↗</a>';
+}
 export function createGuide(dialog,reader,{choose,notify,clear,engine,svg,reliefCredits}){
  const $=s=>dialog.querySelector(s),stage=$('.vw-stage');
  const aside=document.createElement('section'),stamp=document.createElement('div');
@@ -48,6 +52,7 @@ export function createGuide(dialog,reader,{choose,notify,clear,engine,svg,relief
     '<div><button data-guide="brief">Review brief ↗</button><button data-guide="read">Read plan ↗</button></div></div>'+
     '<p class="vg-limits">Plan placement ±200 m · 43% median area error</p>'+
     (bay?'<button data-guide="sources">Notification tracker ↗</button>':'')+
+    (key==='bay'||key==='rush'?coastLink(key):'')+
     '<p class="vg-detail"><b>'+modelName(key)+' · Design exercise</b>'+idea+'</p>'+
     '<h4>Tour stops</h4><div class="vg-list">'+route.map((k,i)=>'<button data-go="'+k+'" aria-pressed="'+(i===index)+'"><i>'+num(i)+'</i><span>'+title(k)+'</span><em>'+modelName(k)+'</em></button>').join('')+'</div>'+
     '<details><summary>Sources and limits</summary><p>'+(bay?'The Notification Tracker links to reporting. The signed schedule and official extent are unverified. ':'')+

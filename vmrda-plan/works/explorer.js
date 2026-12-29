@@ -1,5 +1,5 @@
-import {createGuide} from './guide.js?v=202e9dc4e0';
-import {records,fields,compare,explanation} from './records.js?v=202e9dc4e0';
+import {createGuide,coastLink} from './guide.js?v=0a572612db';
+import {records,fields,compare,explanation} from './records.js?v=0a572612db';
 const reliefCredits=`<p>Heights use OSM metres, then storeys × 3.1 m, then <a href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1" target="_blank" rel="noopener">Google Research Open Buildings Temporal v1</a> estimates (2023), otherwise a 5.5 m placeholder. The model can miss later development and tall or narrow structures. © Google Research and OpenStreetMap contributors, <a href="./works/vizag-heights.json" target="_blank" rel="noopener">ODbL 1.0 height data</a>.</p>
  <p>Contains modified Copernicus Sentinel data 2023, 2025–26. Close views blend 10 m satellite images (22 Nov and 12 Dec 2026) where clear over a regional mosaic. The fine surface uses Copernicus GLO-30 with local smoothing under project models. Colours, shadows and facade textures are illustrative.</p>
  <p>Central canopy is based on <a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/" target="_blank" rel="noopener">Meta and WRI High Resolution Canopy Height Maps v2</a>, resampled for display. Source imagery © 2016 Vantor. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Crowns are schematic. <a href="./works/detail/sources.json" target="_blank" rel="noopener">Source record ↗</a></p>`;
@@ -152,7 +152,7 @@ export function start(dialog,sites,reader){
    if(e.key==='Escape'&&!results.hidden){e.stopPropagation();e.preventDefault();lookup.value='';search()}
  });
  function siteDetails(){
-   const {nearest,sample,outside}=reader.around(location);
+   const {nearest,sample,outside,deferred}=reader.around(location);
    const same=nearest.find(q=>q.d<.008);
    locationName=same?.n||'Selected point';
    $('.vw-heading small').textContent='Neighbourhood · '+reader.sheet().version;
@@ -166,6 +166,10 @@ export function start(dialog,sites,reader){
      '<h4>Nearby place references</h4><div class="vw-nearest"></div><details><summary>Sources and display limits</summary><p><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="./works/tiles/index.json" target="_blank" rel="noopener">ODbL tile index</a>. Simplified outlines and streets, partial coverage. Place and map extents include areas outside the planning boundary.</p>'+reliefCredits+'<p>Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. Simplified for display. No survey precision.</p></details>';
    $('.vw-sample strong').textContent=outside?'Outside the plan image':sample?.hit?.raw||'No readable colour';
    $('.vw-sample p').textContent=outside?'Regional map only. No plan reading available.':sample?.hit?(sample.ring>0?'Nearby colour only. ':'')+'Read the 2D sheet to check nearby classes.':'Check the source sheet or move the pin.';
+   if(deferred&&!outside){
+     $('.vw-sample strong').textContent='Open the 2D sheet';
+     $('.vw-sample p').textContent='Select Read plan to check the original zone colours at this point.';
+   }
    if(sample?.hit?.rgb)$('.vw-sample').style.borderColor='rgb('+sample.hit.rgb.join(',')+')';
    references=nearest.filter(q=>q!==same).slice(0,3);
    for(const q of references)$('.vw-nearest').append(jump([q.lo,q.la],q.n,'~ '+q.d.toFixed(1)+' km ↗'));
@@ -205,10 +209,14 @@ export function start(dialog,sites,reader){
      const matches=Object.keys(reader.tours).filter(key=>{
        const [,lo,la]=reader.tours[key];return Math.abs(location[0]-lo)<1e-6&&Math.abs(location[1]-la)<1e-6;
      });
+     if(location[0]>=83.334&&location[0]<=83.405&&location[1]>=17.775&&location[1]<=17.83){
+       panel.insertAdjacentHTML('afterbegin',coastLink());
+       panel.querySelector('.twin-entry').href='../vmrda-coast/#point='+location[0].toFixed(6)+','+location[1].toFixed(6);
+     }
      if(matches.length)panel.insertAdjacentHTML('afterbegin',guide.links(matches));
      return;
     }
-    panel.innerHTML=guide.links(['bay','campus'],true)+'<h4>Four illustrated projects</h4><div class="vw-list">'+Object.entries(records).map(([k,d])=>'<button data-site="'+k+'">'+svg(k)+'<span><b>'+d.name+'</b><small>'+d.stage+' · '+d.date+'</small></span>↗</button>').join('')+'</div><h4>Reading this map</h4><p>Locations are approximate. The models illustrate the projects. Street detail and simplified neighbouring buildings come from OpenStreetMap. Heights are illustrative unless recorded.</p><details><summary>3D sources and limits</summary>'+reliefCredits+'</details><p>Plan placement ±200 m · 43% median area error. Switch to the 2D sheet for planning context. No parcel boundary or approval is established.</p>';
+    panel.innerHTML=coastLink()+guide.links(['bay','campus'],true)+'<h4>Four illustrated projects</h4><div class="vw-list">'+Object.entries(records).map(([k,d])=>'<button data-site="'+k+'">'+svg(k)+'<span><b>'+d.name+'</b><small>'+d.stage+' · '+d.date+'</small></span>↗</button>').join('')+'</div><h4>Reading this map</h4><p>Locations are approximate. The models illustrate the projects. Street detail and simplified neighbouring buildings come from OpenStreetMap. Heights are illustrative unless recorded.</p><details><summary>3D sources and limits</summary>'+reliefCredits+'</details><p>Plan placement ±200 m · 43% median area error. Switch to the 2D sheet for planning context. No parcel boundary or approval is established.</p>';
     return;
    }
    $('.vw-foot div').innerHTML='<b>'+s.place+' · '+s.lat.toFixed(4)+'° N</b><span>±200 m plan placement · 43% median area error</span>';
@@ -228,10 +236,11 @@ export function start(dialog,sites,reader){
    message.innerHTML='3D unavailable. The 2D plan is still available. <button data-do="retry">Retry 3D</button>';
    options.hidden=inspect.hidden=$('.vw-tools').hidden=$('.vw-layer').hidden=true;
    $('[data-do=district]').hidden=$('[data-do=fit]').hidden=true;
-   stage.classList.add('vw-unavailable');
+   stage.classList.remove('vw-opening');stage.classList.add('vw-unavailable');
  }
  function action(k,coords){
-   if(k==='coverage'){reportCoverage(coords);guide.coverage()}
+   if(k==='overlay-error'){mix(0);notify('Plan overlay unavailable. Try again or select Read plan.')}
+   else if(k==='coverage'){reportCoverage(coords);guide.coverage()}
    else if(k==='baselayer'&&$('.vw-coverage'))$('.vw-coverage').hidden=!coords;
    else if(k==='place')choose(coords);
    else if(k==='here'&&location){
@@ -276,8 +285,11 @@ export function start(dialog,sites,reader){
    display(k);reader.hash(key||k,key?null:location);
    if(key)locationName=guide.open(key,mode);
    $('.vw-tools').hidden=$('.vw-layer').hidden=false;
-   if(!custom)blend.value=k?'10':location?'20':'63';
-   if(!engine)message.textContent='Preparing the 3D map…';
+   if(!custom)blend.value=key||reader.sheet().preview?'0':k?'10':location?'20':'63';
+   if(!engine){
+     stage.classList.add('vw-opening');
+     message.textContent='Preparing the 3D map…';
+   }
    else if(k)message.textContent='Loading project…';
    else message.textContent='';
    try{
@@ -292,9 +304,10 @@ export function start(dialog,sites,reader){
      const signal=request.signal;
      const url=new URL('./scene.js',import.meta.url);
      url.search=new URL(import.meta.url).search;url.searchParams.set('retry',retry);
-     const module=retry?import(url.href):import('./scene.js?v=202e9dc4e0');
+     const module=retry?import(url.href):import('./scene.js?v=0a572612db');
      starting=reader.waitFor3D(module,signal).then(m=>{
        if(signal.aborted)return null;
+       message.textContent='Loading terrain…';
        const emit=(...args)=>{if(!signal.aborted)action(...args)};
        return reader.waitFor3D(m.engine(stage,sites,sheet,emit,signal),signal,24000);
      });
@@ -302,7 +315,10 @@ export function start(dialog,sites,reader){
     const map=await starting;if(!map||n!==turn)return;
     engine=map;mix(+blend.value);
     await reader.waitFor3D(engine.show(k,instant,location,locationName,references,guide.bearing()),showing.signal);
-    if(n===turn){message.textContent='';stage.classList.remove('vw-unavailable');guide.ready()}
+    if(n===turn){
+      message.textContent='';stage.classList.remove('vw-unavailable','vw-opening');guide.ready();
+      window.dispatchEvent(new Event('vmr-rendered'));
+    }
    }catch(e){if(n===turn){failed();console.warn('Project map unavailable',e.message)}}
  }
  function save(){
@@ -318,7 +334,7 @@ export function start(dialog,sites,reader){
    if(b.dataset.site){choose(b.dataset.site);return}
    const k=b.dataset.do;if(!k)return;
    if(k==='x')reader.back();
-   else if(k==='retry'){$('[data-do=x]').focus({preventScroll:true});choose(...target)}
+   else if(k==='retry'){if(retry>1){window.location.reload();return}$('[data-do=x]').focus({preventScroll:true});choose(...target)}
    else if(k==='copy'){
     const link=window.location.origin+window.location.pathname+window.location.hash;
     try{await navigator.clipboard.writeText(link);notify(guide.key()?'Tour stop link copied.':location?'Location link copied.':'Map link copied. Input edits stay here.')}catch{prompt('Copy this map link',link)}
@@ -345,7 +361,7 @@ export function start(dialog,sites,reader){
    },
    leave(){
     guide.close();release();custom=false;
-    stage.classList.remove('vw-unavailable');
+    stage.classList.remove('vw-unavailable','vw-opening');
     clearTimeout(noticeTimer);$('.vw-notice').textContent='';
    }
  };

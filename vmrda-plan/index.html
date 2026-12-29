@@ -5,13 +5,17 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VMR Plan Reader</title>
-<meta name="vmr-release" content="202e9dc4e0">
+<meta name="vmr-release" content="0a572612db">
 <script>
 // Warm the module graph only when a shared link explicitly opens 3D.
 if(location.hash.startsWith('#works=')){
+  const image=document.createElement('link');
+  image.rel='preload';image.as='image';image.fetchPriority='low';
+  image.href='./works/region-overview.jpg';
+  document.head.appendChild(image);
   for(const file of ['explorer','scene','three-160']){
     const link=document.createElement('link');
-    link.rel='modulepreload';link.href='./works/'+file+'.js?v=202e9dc4e0';
+    link.rel='modulepreload';link.href='./works/'+file+'.js?v=0a572612db';
     document.head.appendChild(link);
   }
 }
@@ -1106,6 +1110,8 @@ if(location.hash.startsWith('#works=')){
   .brief-step b{font-size:13px}.brief-step small{margin-top:1px}
   /* Art and copy have separate columns even on narrow briefing panels. */
   .brief-guides{display:grid;gap:12px}
+  .coast-launch{margin-top:12px;text-decoration:none}
+  .coast-launch:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
   .brief-guide{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) min(37%,160px);
     align-items:center;text-align:left;padding:0;border-radius:14px;overflow:hidden;min-height:100px;
     border:1px solid #367066;color:#f4fffb;background:linear-gradient(112deg,#0c3839,#0b5852)}
@@ -1117,7 +1123,7 @@ if(location.hash.startsWith('#works=')){
     mask-image:linear-gradient(to right,transparent,#000 24%);transition:transform .5s ease;transform-origin:right bottom}
   .brief-guide svg{position:absolute;inset:0;width:100%;height:100%}
   .bay-feature{background:#102f41;border-color:#345c70}
-  body:not(.loading) .bay-feature .guide-art{background:linear-gradient(90deg,#102f4166,transparent 50%),url("basemap.jpg") 69% 51%/865% auto}
+  body:not(.loading):not(.vw-on) .bay-feature .guide-art{background:linear-gradient(90deg,#102f4166,transparent 50%),url("basemap.jpg") 69% 51%/865% auto}
   .bay-feature small{color:#cbdfea}
   .brief-guide:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
   @media(hover:hover){
@@ -1383,6 +1389,9 @@ if(location.hash.startsWith('#works=')){
   #boot .boot-brand img{width:36px;height:36px;border-radius:10px}
   #boot #bootBytes{display:block;margin:11px 0;color:#a3ead7;font:12px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.3px;text-transform:none}
   #bootHint{font:13px/1.5 system-ui;letter-spacing:0;text-transform:none;color:#b8cbd2;max-width:320px;margin:15px auto 0}
+  #boot .fast-entry{margin:18px auto 0;border-top:1px solid var(--line);padding-top:8px}
+  #boot .fast-entry a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;
+    font:600 13px system-ui;letter-spacing:0;text-transform:none;color:var(--cy);text-decoration:none}
   #bootFailure{font:13px/1.5 system-ui;color:#bacbd3}
   .analytics-settings{padding:13px;border:1px solid var(--line);border-radius:10px;margin:16px 0}
   .analytics-settings h3{margin-top:0}.analytics-settings p{margin:8px 0}
@@ -1747,6 +1756,25 @@ body.vg-model .maptools:after{content:"Concept model · Drag to orbit · Scroll 
 #works .vg-stamp button[aria-pressed=true]{color:#073830;background:#baf3d3}
 #works .vg-stamp button:focus-visible{outline-offset:2px}
 #bayOverview .workspace-button{margin:4px 4px 4px 0}
+
+#works .twin-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 12px;padding:13px 15px;color:#124744;background:linear-gradient(115deg,#d5f4e5,#e4f2ef);border:1px solid #a3cfbe;border-radius:14px;font:650 15px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.2px;text-decoration:none}
+#works .twin-entry small{display:block;color:#345d57;font-size:12px;font-weight:450;margin-top:3px;letter-spacing:0}
+#works .twin-entry em{display:inline-block;background:#fff9;color:#125e4d;font:650 10px/1.3 -apple-system,BlinkMacSystemFont,sans-serif;text-transform:uppercase;padding:3px 6px;letter-spacing:.6px;border-radius:8px;margin-left:3px}
+#works .twin-entry:hover,#works .twin-entry:focus-visible{box-shadow:inset 0 0 0 2px #65b8a1}
+
+/* Same regional texture as the scene, behind a progress label during setup. */
+#works .vw-stage.vw-opening{background:#113235}
+#works .vw-opening:before{content:'';position:absolute;inset:0;opacity:.58;
+  background:linear-gradient(#07252945,#09252ab0),url('./works/region-overview.jpg') 64% 54% / cover}
+#works .vw-opening .vw-tools,#works .vw-opening .vw-layer,#works .vw-opening .vw-credit,
+#works .vw-opening .vw-switch button:not([data-do=x]){visibility:hidden}
+#works .vw-opening .vw-message{pointer-events:none;display:flex;align-items:center;gap:10px}
+#works .vw-opening .vw-message:before{content:'';width:12px;height:12px;border-radius:50%;
+  border:2px solid #d1fff63d;border-top-color:#a5f6df}
+@media(prefers-reduced-motion:no-preference){
+  #works .vw-opening .vw-message:before{animation:vw-wait-turn .94s linear infinite}
+}
+@keyframes vw-wait-turn{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body class="loading">
@@ -1854,6 +1882,7 @@ body.vg-model .maptools:after{content:"Concept model · Drag to orbit · Scroll 
           <span class="guide-art" aria-hidden="true"></span>
         </button>
       </div>
+      <a class="pf-entry coast-launch" href="../vmrda-coast/"><span><b>Coastal digital twin · Pilot</b><small>Rushikonda and Madhurawada in 3D</small></span><span aria-hidden="true">↗</span></a>
       <div class="brief-steps">
         <button class="brief-step" onclick="openTracker()"><span>01</span><div><b>Notification tracker</b><small>Orders, drafts and reporting</small></div><i>↗</i></button>
         <button class="brief-step" onclick="briefCompare()"><span>02</span><div><b>Compare plan years</b><small>2021 draft and 2026 revision</small></div><i>↗</i></button>
@@ -2201,6 +2230,10 @@ body.vg-model .maptools:after{content:"Concept model · Drag to orbit · Scroll 
     <div class="bar"><i id="bar"></i></div>
     <span id="bootBytes"></span>
     <p id="bootHint">The map opens as soon as both images are ready.</p>
+    <div id="fastEntry" class="fast-entry" hidden>
+      <a href="../vmrda-coast/#rushikonda">Coastal twin ↗</a>
+      <a id="fastBay" href="./index.html#works=bay">Bay Tech City 3D ↗</a>
+    </div>
     <button class="workspace-button" style="margin-top:14px" onclick="retrySheet()">Retry map</button>
   </div></div>
 </div>
@@ -2383,8 +2416,8 @@ fetch("places.json").then(function(r){return r.json()}).then(function(j){PLACES=
 var LOCAL=null;
 function bbL(u){var xs=[],ys=[];u.r.forEach(function(r){r.forEach(function(p){xs.push(p[0]);ys.push(p[1])})});
   u.bb=[Math.min.apply(null,xs),Math.min.apply(null,ys),Math.max.apply(null,xs),Math.max.apply(null,ys)]}
-fetch("locality_layer.json").then(function(r){return r.json()}).then(function(j){
-  j.units.forEach(bbL);j.districts.forEach(bbL);LOCAL=j}).catch(function(){});
+function loadLocality(){fetch("locality_layer.json").then(function(r){return r.json()}).then(function(j){
+  j.units.forEach(bbL);j.districts.forEach(bbL);LOCAL=j}).catch(function(){});}
 function inRings(rings,x,y){var hit=false;
   for(var k=0;k<rings.length;k++){var r=rings[k],n=r.length,j=n-1;
     for(var i=0;i<n;i++){var xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];
@@ -2570,7 +2603,7 @@ sat.onload=function(){ satReady=true; buildSatAffine(); draw(); };
 function loadMosaic(){
   if(!sat.src)sat.src="basemap.jpg";
 }
-if(location.hash.startsWith("#works="))loadMosaic();
+
 
 /* The plan sheet is rotated 34.4 degrees off north; the satellite mosaic is a
    plain lat/lon grid. Both are affine in lon/lat, so their composition is a
@@ -2812,7 +2845,7 @@ async function loadImg(im,src,onp=()=>{}){
         // On a first visit the worker may only start after these transfers.
         if(!navigator.serviceWorker?.controller&&window.isSecureContext){
           try{
-            caches.open("vmr-assets-202e9dc4e0").then(c=>
+            caches.open("vmr-assets-0a572612db").then(c=>
               c.put(new URL(src,location.href),new Response(blob))).catch(()=>{});
           }catch{} // Storage may be disabled. The decoded sheet still works.
         }
@@ -2835,14 +2868,12 @@ function retrySheet(){
 }
 
 var bar=document.getElementById("bar");
-const bootBytes=document.getElementById("bootBytes"),bootStep=document.getElementById("bootStep");
+const bootBytes=document.getElementById("bootBytes");
+// Shared 3D links do not need a decoded plan or zoning image. The
+// launcher validates the route before deferring the ordinary 2D startup.
 const tourEntry=location.hash.startsWith("#works=");
-if(tourEntry)bootStep.textContent="Preparing the sheet for 3D";
+let sheetStarted=false;
 const sheetProgress=[{},{}];
-var bootHintTimer=setTimeout(function(){
-  const hint=document.getElementById("bootHint");
-  if(hint)hint.textContent="Large map images can take a moment. Stalled downloads retry automatically.";
-},15000);
 function prog(i){
   return (fraction,bytes,total)=>{
     const part=sheetProgress[i];
@@ -2857,49 +2888,67 @@ function prog(i){
     bootBytes.textContent=all?"Opening map…":received?show(received)+(known?" of "+show(size):"")+" MB downloaded":"Connecting…";
   };
 }
-Promise.all([
-  loadImg(plan,V0.plan,prog(0)),
-  loadImg(zone,V0.zones,prog(1))
-]).then(function(){
-  clearTimeout(bootHintTimer);
-  IW=plan.naturalWidth; IH=plan.naturalHeight;
-  idc.width=Math.round(IW*ID_SCALE); idc.height=Math.round(IH*ID_SCALE);
-  /* Nearest neighbour, not smoothing. Interpolating a class raster invents
-     colours that belong to no class: blending white paper against the cyan sea
-     produced a grey that read as Transportation. */
-  idx.imageSmoothingEnabled=false;
-  idx.drawImage(zone,0,0,idc.width,idc.height);
-  measureContent();
-  buildRasterAffines();
-  ready=1; resize(); reset(true); loadMosaic();
-  document.getElementById("boot").classList.add("off");
-  document.getElementById("boot").setAttribute("aria-hidden","true");
-  setTimeout(function(){document.body.classList.remove("loading")},40);
-  requestAnimationFrame(tick);
-  renderComposition();
-  renderZones();
-  syncVersionUI();
-  applyLang();
-  if(MOBILE) mBoot();
-  loadTiles(VERSIONS[VER]);
-  // The draft comparison image has no role in the 3D scenes. Fetch it
-  // after the first render or immediately on returning to the reader.
-  if(tourEntry){
-    const first=sheetRequest;
-    const resume=()=>{
-      clearTimeout(timer);window.removeEventListener("vmr-plan-visible",resume);
-      if(first===sheetRequest)loadOther();
-    };
-    const timer=setTimeout(resume,15000);
-    window.addEventListener("vmr-plan-visible",resume,{once:true});
-  }else loadOther();
-  // The reading is restored after the tile transform is available.
-}).catch(function(){
-  clearTimeout(bootHintTimer);
-  document.body.classList.remove("loading");
-  document.getElementById("boot").innerHTML='<div style="color:#ef6b6b">Map images could not be loaded.<br><small id="bootFailure"></small><br><button class="workspace-button" onclick="retrySheet()">Retry map</button></div>';
-  document.getElementById("bootFailure").textContent=Array.from(imageFailures).join(", ");
-});
+function startSheet(){
+  if(sheetStarted)return;
+  sheetStarted=true;
+  document.body.classList.add("loading");
+  loadLocality();
+  document.querySelector("header").inert=true;
+  // On slow connections visitors can go straight to either 3D experience.
+  if(!tourEntry)setTimeout(()=>{
+    if(ready)return;
+    const links=document.getElementById('fastEntry');if(!links)return;
+    links.hidden=false;
+    const target=new URL(location.href);target.hash='works=bay';
+    target.pathname=target.pathname.endsWith('/')?target.pathname+'index.html':target.pathname.replace(/index\.html$/,'');
+    document.getElementById('fastBay').href=target.href;
+  },3200);
+  const bootHintTimer=setTimeout(function(){
+    const hint=document.getElementById("bootHint");
+    if(hint)hint.textContent="Stalled downloads retry automatically.";
+  },15000);
+  Promise.all([
+    loadImg(plan,V0.plan,prog(0)),
+    loadImg(zone,V0.zones,prog(1))
+  ]).then(function(){
+    clearTimeout(bootHintTimer);
+    IW=plan.naturalWidth; IH=plan.naturalHeight;
+    idc.width=Math.round(IW*ID_SCALE); idc.height=Math.round(IH*ID_SCALE);
+    /* Nearest neighbour, not smoothing. Interpolating a class raster invents
+       colours that belong to no class: blending white paper against the cyan sea
+       produced a grey that read as Transportation. */
+    idx.imageSmoothingEnabled=false;
+    idx.drawImage(zone,0,0,idc.width,idc.height);
+    measureContent();
+    buildRasterAffines();
+    ready=1; resize(); reset(true); loadMosaic();
+    document.querySelector("header").inert=false;
+    document.getElementById("boot").classList.add("off");
+    document.getElementById("boot").inert=true;
+    document.getElementById("boot").setAttribute("aria-hidden","true");
+    setTimeout(function(){document.body.classList.remove("loading")},40);
+    requestAnimationFrame(tick);
+    renderComposition();
+    renderZones();
+    syncVersionUI();
+    applyLang();
+    if(MOBILE) mBoot();
+    loadTiles(VERSIONS[VER]);
+    loadOther();
+    // The reading is restored after the tile transform is available.
+  }).catch(function(){
+    clearTimeout(bootHintTimer);
+    document.body.classList.remove("loading");
+    document.querySelector("header").inert=false;
+    const boot=document.getElementById("boot");
+    boot.inert=false;boot.classList.remove("off");boot.removeAttribute("aria-hidden");
+    boot.innerHTML='<div style="color:#ef6b6b">Map images could not be loaded.<br><small id="bootFailure"></small><br><button class="workspace-button" onclick="retrySheet()">Retry map</button><div class="fast-entry"><a href="../vmrda-coast/#rushikonda">Open coastal twin ↗</a></div></div>';
+    document.getElementById("bootFailure").textContent=Array.from(imageFailures).join(", ");
+  });
+}
+if(!tourEntry)startSheet();
+// If the launcher is missing or the shared key is invalid, still open the plan.
+else addEventListener("DOMContentLoaded",()=>{if(!document.body.classList.contains("vw-on"))startSheet()},{once:true});
 
 function resize(){
   dpr=Math.min(window.devicePixelRatio||1,2);
@@ -3676,6 +3725,7 @@ function loadTiles(V){
 }
 
 function setVersion(v,reading){
+  if(!ready&&sheetStarted)return;
   if(v===VER&&mapLoaded) return;
   /* Hold on to the ground point being read, so switching sheets answers the
      same question about the same place instead of clearing the panel. */
@@ -4122,6 +4172,7 @@ function goPlace(i){
   var p=fhits[i]; if(!p) return;
   if(p.work){clearFind();openWorks(p.work);return}
   if(!p.bay&&window.go3DPlace?.(p)){clearFind();document.getElementById('q').blur();return}
+  if(!sheetStarted&&p.bay){clearFind();visitRecord('bay');return}
   window.exitProjectMap?.();
   if(p.bay){document.getElementById('q').blur();visitRecord('bay');return}
   toggleBrief(false);
@@ -5253,7 +5304,7 @@ function followRow(r){
     '<label>Private note<textarea rows="2" name="note" maxlength="800" placeholder="What is still missing? Avoid personal details.">'+esc(f.note)+'</textarea></label></details>';
 }
 function recordCard(r){
-  const places=r.places.map((name,i)=>'<button class="jump" data-stop="'+i+'" '+(lookupPlace(name)&&mapLoaded?'':'disabled')+'>'+esc(placeLabel(name))+' ↗</button>').join("");
+  const places=r.places.map((name,i)=>'<button class="jump" data-stop="'+i+'" '+(lookupPlace(name)&&(mapLoaded||!sheetStarted)?'':'disabled')+'>'+esc(placeLabel(name))+' ↗</button>').join("");
   return '<article data-record="'+r.id+'"><div class="rec-line"><time>'+r.date+'</time><span class="rec-status '+r.stage+'">'+r.stage+'</span></div>'+
     '<h3>'+r.title+'</h3><div class="rec-ref">'+r.ref+'</div><p>'+r.text+'</p>'+
     '<div class="rec-links">'+recordLinks(r)+'</div>'+
@@ -5302,12 +5353,12 @@ function exportRecords(){
 let mapLoaded=false,awaitingPlaces=true;
 function refreshStops(){
   document.querySelectorAll("[data-start-bay]").forEach(b=>{
-    b.disabled=!mapLoaded||!lookupPlace(bayPlaces[0]);
+    b.disabled=(!mapLoaded&&sheetStarted)||!lookupPlace(bayPlaces[0]);
     if(!awaitingPlaces&&!PLACES.length){b.disabled=false;b.onclick=()=>openTracker("Bay Tech City")}
   });
   if(tracker.open)tracker.querySelectorAll("[data-stop]").forEach(b=>{
     const r=records.find(x=>x.id===b.closest("[data-record]").dataset.record);
-    b.disabled=!mapLoaded||!lookupPlace(r.places[Number(b.dataset.stop)]);
+    b.disabled=(!mapLoaded&&sheetStarted)||!lookupPlace(r.places[Number(b.dataset.stop)]);
   });
 }
 function visitPoint(p,mpp){
@@ -5328,6 +5379,10 @@ function visitRecord(id,i=0){
   const rec=records.find(r=>r.id===id);
   if(!rec||!rec.places[i])return;
   const p=lookupPlace(rec.places[i]);
+  if(!sheetStarted&&p){
+    const params=new URLSearchParams({lo:p.lo,la:p.la,v:'final',mpp:MOBILE?6:9,title:p.n});
+    location.hash='read='+params;return;
+  }
   if(!mapLoaded||!p){openTracker(rec.title);return}
   if(id==="bay")vmrAnalyticsEvent("bay");
   visitPoint(p,MOBILE?6:9);
@@ -5740,6 +5795,7 @@ function sourceLinks(){
     '<li><b>Reader data downloads:</b> <a href="places.json" download="vmr-places.json">settlements</a> · <a href="rules.json" download="vmr-rules.json">2025 archive</a> · <a href="tanks_all.json" download="vmr-water-checks.json">water checks</a>. These are derived working files, not official VMRDA records.</li>';
 }
 function openReport(tourQuestion=''){
+  if(!mapLoaded&&window.queueTourBrief?.(tourQuestion))return;
   if(!mapLoaded){announce("The plan is still loading.");return}
   if(window.prepare3DReading?.()===false)return;
   vmrAnalyticsEvent("brief");
@@ -5938,8 +5994,14 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
     }
     checkAppUpdate();
   }
-  if(document.readyState==="complete")setTimeout(begin,2500);
-  else window.addEventListener("load",()=>setTimeout(begin,2500),{once:true});
+  // Cache seeding competes with the first 3D frame on a cold mobile link.
+  let begun=false;
+  const schedule=()=>{if(!begun){begun=true;setTimeout(begin,2500)}};
+  if(tourEntry){
+    addEventListener("vmr-rendered",schedule,{once:true});
+    setTimeout(schedule,30000);
+  }else if(document.readyState==="complete")schedule();
+  else window.addEventListener("load",schedule,{once:true});
 })();
 
 </script>
@@ -6026,8 +6088,18 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
      }
    }
  };
+ const grids={"draft": {"tile": 512, "width": 43200, "height": 16200, "scale_m_per_px": 4.2175}, "final": {"tile": 512, "width": 54000, "height": 20700, "scale_m_per_px": 3.387}};
  function sheet(){
    const g=VERSIONS[VER].geo,geo={...GEO};
+   if(!sheetStarted){
+     // Use the display extent for the overview, and the independent pyramid
+     // scale for the detail tiles. Neither supplies a zoning answer.
+     const v=VERSIONS[VER],grid=grids[VER];
+     const pyramid=grid&&{...g,s:grid.scale_m_per_px};
+     return {version:v.label,preview:VER+'-overview.jpg',extent:v.px,
+       ll:(x,y)=>px2llG(g,x,y),tiles:grid&&{...grid,base:v.tiles},
+       tileLL:(x,y)=>px2llG(pyramid,x,y)};
+   }
    return {image:plan,version:VERSIONS[VER].label,ll:(x,y)=>px2llG(g,x,y),tiles:TILES,
      tileLL:(x,y)=>px2llG(geo,x,y),sat:satReady?sat:null};
  }
@@ -6047,14 +6119,23 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
    work?.leave();state(false);window.dispatchEvent(new Event('vmr-plan-visible'));
    if(location.hash.startsWith('#works='))history.replaceState(null,'',location.pathname+location.search+book);
    if(focus)(returnTo?.isConnected&&returnTo.getClientRects().length?returnTo:MOBILE?mobile:button).focus({preventScroll:true});
+   if(!sheetStarted)startSheet();
    if(ready)draw();
  }
+ let pendingBrief=null;
  function read(id,point,reference){
-   if(!ready||!mapLoaded||(point&&around(point).outside))return false;
+   if((sheetStarted&&!mapLoaded)||(point&&around(point).outside))return false;
    const s=sites[id];if(!s&&!point)return false;
    back(false);toggleBrief(false);
    const [lon,lat]=point||[s.lon,s.lat];
    const name=reference||(point?PLACES.find(p=>Math.abs(p.lo-lon)<1e-6&&Math.abs(p.la-lat)<1e-6)?.n:s.title+' · area reference');
+   if(!mapLoaded){
+     RELOC={ll:[lon,lat],t:name||'Selected map point',mpp:7};
+     // A manual reload after a failed transfer must retain the requested location.
+     const params=new URLSearchParams({lo:lon,la:lat,v:VER,mpp:7,title:RELOC.t});
+     history.replaceState(null,'','#read='+params);
+     return true;
+   }
    flyToReading(lon,lat,name||'Selected map point',7);
    return !!LAST?.ll&&Math.abs(LAST.ll[0]-lon)<1e-6&&Math.abs(LAST.ll[1]-lat)<1e-6;
  }
@@ -6064,6 +6145,10 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
  function around(p){
    const dist=q=>Math.hypot(105.9*(q.lo-p[0]),110.65*(q.la-p[1]));
    const nearest=PLACES.filter(q=>valid([q.lo,q.la])).map(q=>({...q,d:dist(q)})).sort((a,b)=>a.d-b.d).slice(0,4);
+   if(!mapLoaded){
+     const [x,y]=idPx(...p),[w,h]=VERSIONS[VER].px;
+     return {nearest,sample:null,outside:x<0||x>=w||y<0||y>=h,deferred:true};
+   }
    const [u,v]=idPx(...p).map(a=>Math.floor(a*ID_SCALE));
    const [ix,iy]=ll2px(...p);
    const outside=u<0||v<0||u>=idc.width||v>=idc.height||ix<0||iy<0||ix>=IW||iy>=IH;
@@ -6104,14 +6189,15 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
      '</span><div>'+(failed?'<button data-retry>Retry 3D</button>':'')+
      '<button data-back>Back to plan</button></div></div>';
    host.querySelector('[data-back]').onclick=()=>back();
-   if(failed)host.querySelector('[data-retry]').onclick=()=>openWorks(id);
+   if(failed)host.querySelector('[data-retry]').onclick=()=>attempt>1?location.reload():openWorks(id);
    host.querySelector('button').focus({preventScroll:true});
  }
  window.openWorks=async function(id=''){
    if(id==='coast')id='';
    if(typeof id!=='string'&&!valid(id))return;
    if(id&&!valid(id)&&!tourKey(id)&&!Object.hasOwn(sites,id))return;
-   if(!mapLoaded){waiting=id;return}
+   if(!mapLoaded&&sheetStarted){waiting=id;return}
+   if(!sheetStarted){syncVersionUI();refreshStops();document.body.classList.remove('loading')}
    if(!expanded){
     book=location.hash.startsWith('#works=')?'':location.hash;
     returnTo=document.activeElement;
@@ -6124,14 +6210,14 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
    try{
     if(!work){
      opening?.abort();opening=new AbortController();loading(id);
-     const src='./works/explorer.js?v=202e9dc4e0'+(attempt?'&retry='+attempt:'');
+     const src='./works/explorer.js?v=0a572612db'+(attempt?'&retry='+attempt:'');
      const m=await waitFor3D(import(src),opening.signal);
      if(seq!==token||!expanded)return;
      opening=null;
      work=m.start(host,sites,{read,back,hash,sheet,around,places,valid,tours,waitFor3D,
        notices(){openTracker('Bay Tech City')},
        report(question){openReport(question)},
-       bay(){back(false);visitRecord('bay')}});
+       bay(){if(!mapLoaded){location.hash='bay';return}back(false);visitRecord('bay')}});
     }
     const opts=new URLSearchParams(location.hash.slice(1));
     await work.show(id,tourKey(id)&&opts.get('works')===id&&opts.get('model')==='1');
@@ -6151,6 +6237,15 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
  host.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();back()}e.stopPropagation()});
  // Reports snapshot the 2D reading synchronously. Resolve the 3D target
  // first, including an inspected point, or decline to use an old reading.
+ window.queueTourBrief=question=>{
+   if(!expanded||!work||sheetStarted)return false;
+   const {id,point,reference}=work.reviewTarget();
+   if(point||id){
+     if(!read(id,point,reference)){work.notify('Select a point inside the plan image.');return true}
+     pendingBrief={question,point:point||[sites[id].lon,sites[id].lat]};
+   }else{back(false);pendingBrief={question}}
+   return true;
+ };
  window.prepare3DReading=()=>{
    if(!expanded)return true;
    if(!ready||!mapLoaded||!work){announce('Wait for the map to finish loading.');return false}
@@ -6166,19 +6261,37 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
    if(!expanded||e.target.closest('#vw-open,.find,[data-map-brief]'))return;
    if(e.target.closest('#vDraft,#vFinal')){
      const next=e.target.closest('#vDraft')?'draft':'final';
+     if(!sheetStarted){
+       e.preventDefault();e.stopImmediatePropagation();
+       if(VER!==next){
+         const params=new URLSearchParams(location.hash.slice(1));
+         if(next==='draft')params.set('v','draft');else params.delete('v');
+         history.replaceState(null,'','#'+params);location.reload();
+       }
+       return;
+     }
      if(VER!==next){const k=work?.location()||host.dataset.selected||'coast';back(false);waiting=k}
      return;
    }
+   if(!sheetStarted&&e.target.closest('#navNotices,[data-start-bay]'))return;
    if(e.target.closest('button,summary,.satwrap'))back(false);
  },true);
  document.getElementById('satMix').addEventListener('input',()=>{if(expanded)back(false)},true);
  window.vmrReady=()=>{
    vmrMarks();
+   if(pendingBrief){
+     const {point,question}=pendingBrief;pendingBrief=null;
+     if(!point||LAST?.ll&&point.every((v,i)=>Math.abs(v-LAST.ll[i])<1e-6))openReport(question);
+     else announce('Choose a point on the plan to prepare a brief.');
+   }
    if(waiting!==null){const k=waiting;waiting=null;openWorks(k)}
  };
  window.exitProjectMap=()=>back(false);
  function deep(){
-   if(!location.hash.startsWith('#works=')){if(expanded)back(false);return}
+   if(!location.hash.startsWith('#works=')){
+     if(expanded&&!/^#(read=|bay$|notices$)/.test(location.hash))back(false);
+     return;
+   }
    const opt=new URLSearchParams(location.hash.slice(1));
    let key=opt.get('works');
    if(key==='here'){
@@ -6186,6 +6299,7 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
      if(!valid(key))return;
    }else if(key!=='coast'&&!tourKey(key)&&!Object.hasOwn(sites,key))return;
    const target=opt.get('v')==='draft'?'draft':'final';
+   if(!sheetStarted&&VER!==target){location.reload();return}
    if(VER!==target){
      back(false);waiting=key;setVersion(target);
    }else openWorks(key);

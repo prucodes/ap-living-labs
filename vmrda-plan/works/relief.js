@@ -19,7 +19,7 @@ export async function relief(T,key){
  }
  const meta=(await manifest)[key];if(!meta)return null;
  const load=suffix=>new T.ImageLoader().loadAsync(url(key+suffix));
- const [photo,dem,crowns]=await Promise.all([load('.jpg'),load('.png'),meta.canopy?load('_ch.png').catch(()=>null):null]);
+ const [photo,dem,crowns]=await Promise.all([load('.jpg'),load('.png'),meta.canopy&&!navigator.connection?.saveData&&!/^(slow-2g|2g|3g)$/.test(navigator.connection?.effectiveType)?load('_ch.png').catch(()=>null):null]);
  if(dem.width!==481||dem.height!==481)throw Error('Elevation grid incomplete');
  const [left,top]=key.split('_').map(i=>Number(i)*step-margin);
  const raw=pixels(dem),grid=new Float32Array(481*481);

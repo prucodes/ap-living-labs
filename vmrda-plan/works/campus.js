@@ -1,5 +1,5 @@
 // A detached design study for discussing walkable campuses. No geographic dimensions.
-import {kit} from './kit.js?v=202e9dc4e0';
+import {kit} from './kit.js?v=0a572612db';
 export const shot={azimuth:26,elevation:28,targetY:16};
 export function build(T,group){
  const {box,place,tree,palm,beam,rand,pick,done}=kit(T,group,315);

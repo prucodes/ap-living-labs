@@ -1,4 +1,4 @@
-import {kit} from './kit.js?v=202e9dc4e0';
+import {kit} from './kit.js?v=0a572612db';
 // Illustrated hill station and short span at the park reference. No route is implied.
 export const shot={distance:148,azimuth:-38,elevation:24,targetY:10};
 export function build(T,group){
