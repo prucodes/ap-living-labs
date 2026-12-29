@@ -1,5 +1,5 @@
-const {xy,ll,clamp,groundPaint,top,left,span,indexBlocks}=await import('./land.js?v=0a572612db')
- .catch(()=>import('./land.js?v=0a572612db&retry=1'));
+const {xy,ll,clamp,groundPaint,top,left,span,indexBlocks}=await import('./land.js?v=1c1c5611b1')
+ .catch(()=>import('./land.js?v=1c1c5611b1&retry=1'));
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const world=$('#world'),mobile=()=>innerWidth<=720&&innerHeight>520;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -32,11 +32,11 @@ function toggleSettings(on){$('#options').hidden=!on;$('#settings').setAttribute
 $('#settings').onclick=()=>toggleSettings($('#options').hidden);
 $('#closeSettings').onclick=()=>toggleSettings(false);
 const stops=[
- [1,'rushikonda',1780,.09,.56,'Follow Beach Road inland. Switch to imagery to check the shoreline against the mapped edge.'],
+ [1,'rushikonda',1780,.09,.56,'Follow Beach Road inland. Open Time & plan to compare November views of the coast.'],
  [3,'gitam',705,.55,.67,'Select a campus roof to check its outline and the source of its height.'],
  [0,'rushikonda-town',970,-.08,.69,'Trace the streets between the hillside and the coast. What needs a site visit?'],
  [8,'it-hills',1210,.98,.49,'Follow the mapped approaches to the hills. Which access links need confirmation?'],
- [14,'madhurawada',1060,.4,.67,'Switch to Heights to see where the model has evidence for the skyline.'],
+ [14,'madhurawada',1060,.4,.67,'Check where heights are estimated. Use Time & plan to compare the neighbourhood across years.'],
  [16,'stadium',590,-.48,.64,'Compare the mapped playing field and stands with the satellite image.'],
  [17,'depot',770,.08,.72,'Follow the approach roads. Use the published plan to prepare a review question.']
 ];
@@ -188,7 +188,7 @@ function pickPlace(i){
 function inspect(hit,move=false){
  if(!hit)return;
  const {i,x,z}=hit;
- if(x<data.window[0]||x>data.window[2]||z<data.window[1]||z>data.window[3]){
+ if(x<data.window[0]-.1||x>data.window[2]+.1||z<data.window[1]-.1||z>data.window[3]+.1){
    fadeStatus('Outside the pilot window. Choose a place to return.');return;
  }
  interrupt();panState(false);toggleSettings(false);selected=hit;engine.select(i);
@@ -224,17 +224,42 @@ function setMode(mode){
  if(mode==='height')flags.buildings=$('#buildings').checked=true;
  engine?.style(flags);measure();
 }
+let opening=0,reviewAttempts=0,reviewModule;
+async function openReview(params=new URLSearchParams(),route){
+ const id=++opening;
+ interrupt();toggleSettings(false);
+ const a=anchors[focused],point=route?route.point:selected?ll(selected.x,selected.z):panned?ll(view.x,view.z):[a.lon,a.lat];
+ const title=route?route.title:selected?'Selected location':panned?'Map centre':a.label;
+ const d=$('#compare');
+ $('#compare-title').textContent=title;
+ $('#compareState').textContent='Opening review…';$('#compareState').hidden=false;
+ $('#retryLayer').hidden=true;
+ if(!d.open)d.showModal();
+ d.scrollTop=0;
+ try{
+   const entry='./compare.js?v=1c1c5611b1';
+   const mod=reviewModule||await bounded(onceMore(()=>{
+     const n=reviewAttempts++;
+     return import(n?entry+'&retry='+n:entry);
+   }),7000);
+   reviewModule=mod;
+   if(!d.open||id!==opening)return;
+   mod.compare(point,title,params,anchors,point=>{
+     if(route)route.show=point;
+     else{const [x,z]=xy({lon:point[0],lat:point[1]});inspect({i:-1,x,z},true)}
+     d.close();
+   });
+ }catch{
+   if(id!==opening)return;
+   $('#compareState').textContent='Review unavailable. Retry here or close to open the map.';
+   $('#retryLayer').hidden=false;$('#retryLayer').onclick=()=>openReview(params,route);
+ }
+}
 function setup(){
  $('#dates').disabled=false;
  $('#inspectCentre').onclick=()=>inspect(engine.pick(innerWidth*.5,innerHeight*(.5+offset())));
- $('#dates').onclick=async()=>{
-   interrupt();toggleSettings(false);
-   const a=anchors[focused],point=selected?ll(selected.x,selected.z):panned?ll(view.x,view.z):[a.lon,a.lat];
-   try{
-     const mod=await bounded(onceMore(retry=>retry?import('./compare.js?v=0a572612db&retry=1'):import('./compare.js?v=0a572612db')),6000);
-     mod.compare(point,selected?'Selected location':panned?'Map centre':a.label);
-   }catch{fadeStatus('Comparison unavailable. Please retry.')}
- };
+ $('#dates').onclick=()=>openReview();
+ $('#compare').addEventListener('close',()=>{if($('#compare').open)return;++opening;updateHash();$('#dates').focus({preventScroll:true})});
  for(const b of all('#location button'))b.onclick=()=>go(Number(b.dataset.stop));
  for(const [i,s] of stops.entries()){
   const b=document.createElement('button');b.title=anchors[s[0]].label;b.setAttribute('aria-label',b.title);
@@ -314,6 +339,7 @@ window.addEventListener('blur',()=>pointers.clear());
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pointers.clear();pause()}});
 world.addEventListener('wheel',e=>{e.preventDefault();adjust(0,0,Math.exp(clamp(e.deltaY*.0018,-.36,.36)))},{passive:false});
 world.onkeydown=e=>{
+ if(!engine)return;
  const delta={ArrowLeft:[-.12,0,1],ArrowRight:[.12,0,1],ArrowUp:[0,.09,1],ArrowDown:[0,-.09,1],'+':[0,0,.8],'=':[0,0,.8],'-':[0,0,1.25]}[e.key];
  if(delta){
    e.preventDefault();
@@ -385,10 +411,27 @@ async function request(url,image,priority){
      }
      blob=new Blob(parts,{type:r.headers.get('content-type')||''});
    }else blob=await r.blob();
-   if(!image)return JSON.parse(await blob.text());
+   if(!image){
+     if(url.includes('.json.gz')){
+       const sig=new Uint8Array(await blob.slice(0,2).arrayBuffer());
+       if(sig[0]===31&&sig[1]===139){
+         const stream=blob.stream().pipeThrough(new DecompressionStream('gzip'));
+         return new Response(stream).json();
+       }
+     }
+     return JSON.parse(await blob.text());
+   }
    const uri=URL.createObjectURL(blob);
    try{const img=new Image();img.src=uri;await img.decode();return img}finally{URL.revokeObjectURL(uri)}
  }finally{clearTimeout(limit);clearTimeout(idle)}
+}
+async function modelData(name,priority){
+ const read=async packed=>{
+   const value=await request(name+(packed?'.gz':'')+'?v=1c1c5611b1',false,priority);
+   if(name==='blocks.json'?!value?.buildings?.length:!value?.anchors?.length||!value.window)throw Error('Incomplete model data');
+   return value;
+ };
+ return onceMore(retry=>read(!retry&&typeof DecompressionStream==='function'));
 }
 let hasTrees=false,deferTrees=false;
 window.addEventListener('hashchange',()=>location.reload());
@@ -422,16 +465,45 @@ function resolveRoof({x,z,roof}){
    return inside;
  });
 }
+// A shared evidence link needs neither the 3D map nor its background downloads.
+// The build copies only the pilot bounds and the small landmark list into this module.
+const stopsIndex={"window":[-6883.5,-110.6,635.4,5975.1],"anchors":[{"lon":83.3848672,"lat":17.7930699,"label":"Rushikonda","id":784255233},{"lon":83.3854858,"lat":17.7810023,"label":"Rushikonda Beach","id":562030077},{"lon":83.3821084,"lat":17.7785704,"label":"Rushikonda peak","id":784285614},{"lon":83.3773708,"lat":17.781665,"label":"GITAM University","id":365146357},{"lon":83.3749326,"lat":17.7806867,"label":"GITAM School of Architecture","id":395741686},{"lon":83.3765997,"lat":17.7811554,"label":"Sir Arthur Cotton Bhavan","id":313810321},{"lon":83.3746555,"lat":17.7846774,"label":"GITAM Hospital","id":7787057245},{"lon":83.3845099,"lat":17.7891792,"label":"Beach Road","id":454334788},{"lon":83.3913114,"lat":17.7949743,"label":"IT Hills Junction","id":14182460096},{"lon":83.3883183,"lat":17.7993647,"label":"IT SEZ Road","id":454334779},{"lon":83.3811637,"lat":17.8029942,"label":"STPI, Hitech City","id":134101935},{"lon":83.3903041,"lat":17.8057502,"label":"Hill Number 2","id":14182496085},{"lon":83.3873252,"lat":17.8116997,"label":"Hill Number 3","id":14182496086},{"lon":83.3702905,"lat":17.7941913,"label":"IT Hill No. 4","id":1433988390},{"lon":83.3540167,"lat":17.8102465,"label":"Madhurawada","id":12395006159},{"lon":83.3556183,"lat":17.8087662,"label":"Old NH16 Road","id":839529003},{"lon":83.3522211,"lat":17.7974479,"label":"ACA-VDCA Cricket Stadium","id":6719981},{"lon":83.3666729,"lat":17.8065678,"label":"APSRTC Bus Depot","id":1415869615},{"lon":83.3635608,"lat":17.8049549,"label":"Midhilapuri VUDA Colony","id":12395006149},{"lon":83.3434384,"lat":17.8205843,"label":"Gayatri Vidhya Parishad College","id":1318055282},{"lon":83.3846125,"lat":17.8193157,"label":"Madhurawada IT and ITES Park","id":839526936}]};
+async function reviewFirst(hash){
+ const params=new URLSearchParams(hash);
+ if(!stopsIndex||!['timeline','plan','radar'].includes(params.get('view')))return hash;
+ anchors=stopsIndex.anchors;
+ const stop=stops.find(s=>s[1]===hash.split('&')[0])||stops[0];
+ const a=anchors.find(a=>String(a.id)===params.get('place'))||anchors[stop[0]];
+ const route={point:[a.lon,a.lat],title:a.label};
+ if(params.has('point')){
+   const pair=params.get('point').split(',').map(Number);
+   const [x,z]=xy({lon:pair[0],lat:pair[1]}),[x0,z0,x1,z1]=stopsIndex.window;
+   if(pair.length!==2||!Number.isFinite(x)||!Number.isFinite(z)||x<x0-.1||x>x1+.1||z<z0-.1||z>z1+.1){
+     warn('Outside the pilot. Choose a place to review.');return 'rushikonda';
+   }
+   route.point=pair;route.title='Selected location';
+ }
+ const closed=new Promise(resolve=>$('#compare').addEventListener('close',resolve,{once:true}));
+ clearTimeout(window.delayWarning);$('#status').hidden=true;
+ openReview(params,route);
+ await closed;
+ const next=route.show?'point='+route.show.join(','):hash.split('&view=')[0];
+ history.replaceState(null,'','#'+next);
+ $('#status').textContent='Opening coast…';$('#status').hidden=false;
+ window.watchMap();
+ return next;
+}
 async function boot(){
+ const hash=await reviewFirst(location.hash.slice(1)),q=new URLSearchParams(hash);
  // Give the map and navigation priority. Geometry and WebGL can arrive later.
- const first=Promise.all([get('places.json?v=0a572612db',false,'high'),get(detail+'.jpg',true,'high')]);
+ const first=Promise.all([modelData('places.json','high'),get(detail+'.jpg',true,'high')]);
  [data,photo]=await bounded(first,31000);
  if(!data?.anchors?.length||!photo)throw Error('Base map unavailable');
  anchors=data.anchors;
  engine=fallback(true);setup();setMode('model');
  $('[data-mode=height]').disabled=true;$('#buildings').checked=false;
- const hash=location.hash.slice(1),q=new URLSearchParams(hash);
- const i=stops.findIndex(s=>s[1]===hash);
+
+ const i=stops.findIndex(s=>s[1]===hash.split('&')[0]);
  const j=anchors.findIndex(a=>String(a.id)===q.get('place'));
  go(i>=0?i:j>=0&&anchors[j].area!=='rush'?4:0,false,j>=0?j:null,true);
  if(q.has('point')){
@@ -444,9 +516,9 @@ async function boot(){
  // Start the bulky data only after the map is usable. Fetch priority hints
  // alone do not prevent bandwidth contention on all phone browsers.
  const [blocks,dem,lib]=await Promise.allSettled([
-   bounded(get('blocks.json?v=0a572612db',false,'low'),31000),
+   bounded(modelData('blocks.json','low'),31000),
    bounded(get(detail+'.png',true,'low'),31000),
-   bounded(onceMore(retry=>retry?import('./scene.js?v=0a572612db&retry=1'):import('./scene.js?v=0a572612db')),30000)]);
+   bounded(onceMore(retry=>retry?import('./scene.js?v=1c1c5611b1&retry=1'):import('./scene.js?v=1c1c5611b1')),30000)]);
  rows=blocks.value?.buildings||[];
  $('#buildings').checked=flags.buildings=!!rows.length;
  $('[data-mode=height]').disabled=!rows.length;
@@ -469,6 +541,9 @@ async function boot(){
    inspect({x,z,i:resolveRoof(selected)});
  }else if(selected?.roof)$('#feature').textContent='Selected location';
  if(!rows.length)warn('Building data unavailable. Showing the base map.');
- else if(!flat&&!deferTrees)requestAnimationFrame(()=>requestAnimationFrame(loadTrees));
+ else if(!flat&&!deferTrees){
+   const schedule=()=>requestAnimationFrame(()=>requestAnimationFrame(loadTrees));
+   if($('#compare').open)$('#compare').addEventListener('close',schedule,{once:true});else schedule();
+ }
 }
 boot().catch(e=>{console.warn(e);warn('The coast data could not be opened. Use Plan reader or retry.')});

@@ -16,7 +16,7 @@
  *
  * Nothing here is written by the page and nothing leaves the device.
  */
-const BUILD = "0a572612db";
+const BUILD = "1c1c5611b1";
 const SHELL_CACHE = "vmr-shell-" + BUILD;
 const TILE_CACHE = "vmr-tiles-v1";
 const ASSET_CACHE = "vmr-assets-" + BUILD;
@@ -31,7 +31,8 @@ const match = (cache, req) => cache?.match(req).catch(() => null);
 async function keepFirstMap() {
   const cache = await openCache(ASSET_CACHE);
   if (!cache) return;
-  await Promise.allSettled(["final_plan.jpg", "final_zones.png", "plan.jpg",
+  await Promise.allSettled(["final-overview.jpg", "draft-overview.jpg",
+                             "final_plan.jpg", "final_zones.png", "plan.jpg",
                              "zones.png", "basemap.jpg"].map(async file => {
     const res = await fetch(file, {mode: "same-origin", cache: "only-if-cached"});
     if (res.ok && res.headers.get("Content-Type")?.startsWith("image/")) {

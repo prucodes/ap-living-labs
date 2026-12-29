@@ -1,0 +1,80 @@
+{
+  "crs": "EPSG:32644",
+  "bounds": [
+    746900,
+    1966200,
+    755500,
+    1973600
+  ],
+  "affine": [
+    10,
+    0,
+    746900,
+    0,
+    -10,
+    1973600
+  ],
+  "width": 860,
+  "height": 740,
+  "pixelSize": 10,
+  "attribution": "Published master plan sheets by Visakhapatnam Metropolitan Region Development Authority (VMRDA). Display crops by VMR Plan Reader.",
+  "terms": "Rights in the published plans remain with VMRDA. This project grants no additional licence for the underlying sheets.",
+  "limitations": "Indicative only. ±200 m plan placement and 43% median recovered-area error. A plan colour cannot establish parcel zoning, construction, project limits or permission. Differences between sheets can reflect registration error.",
+  "processing": "Existing reader level 0 tiles reprojected from their own reader transforms to the imagery grid with cubic resampling and lossy WebP compression. Display only. Use Read plan for a point reading.",
+  "sheets": [
+    {
+      "id": "final",
+      "label": "Final 2026",
+      "file": "plan-final.webp",
+      "source": "../vmrda-plan/final_plan.jpg",
+      "input": "../vmrda-plan/t/final/0/{col}_{row}.jpg",
+      "note": "Revised Master Plan 2041, signed 29 June 2026, sanctioned by G.O. Ms. No. 144 MA&UD dated 8 July 2026. The plan in force.",
+      "sha256": "fde87a43c7e67d1e9a9b2d64a21f5747edfe57d50a2aab375badaabf09917268",
+      "sourceMetresPerPixel": 3.387,
+      "sourcePixelToLonLat": [
+        2.6410602244211555e-05,
+        1.8083716773140864e-05,
+        82.20798215232003,
+        1.731086702189492e-05,
+        -2.5281883649978162e-05,
+        17.67962648472297
+      ],
+      "columns": [
+        59,
+        66
+      ],
+      "rows": [
+        30,
+        36
+      ],
+      "tilesSha256": "47ce4c1c8315d47fc0da420d2ae68c38832b63450d30dcd5b89081cda19f6b91"
+    },
+    {
+      "id": "draft",
+      "label": "Draft 2021",
+      "file": "plan-draft.webp",
+      "source": "../vmrda-plan/plan.jpg",
+      "input": "../vmrda-plan/t/draft/0/{col}_{row}.jpg",
+      "note": "Draft Master Plan 2041, notified 19 June 2021. Superseded.",
+      "sha256": "96c137ed1a3c884d2565602a42104c71171e7bd0cb226b18ff3e5df5cc4d59f0",
+      "sourceMetresPerPixel": 4.2175,
+      "sourcePixelToLonLat": [
+        3.2886541176546274e-05,
+        2.251788470349028e-05,
+        82.22229480376434,
+        2.1555530459061658e-05,
+        -3.1481058250304956e-05,
+        17.672568332771686
+      ],
+      "columns": [
+        47,
+        52
+      ],
+      "rows": [
+        23,
+        28
+      ],
+      "tilesSha256": "025bb61a599ab381693c281f07614cbb2222666cdf126f8664516305a493451b"
+    }
+  ]
+}

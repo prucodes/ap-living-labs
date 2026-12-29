@@ -1,5 +1,5 @@
 // Water-sensitive campus study, detached from the map. Illustrative geometry only.
-import {kit} from './kit.js?v=0a572612db';
+import {kit} from './kit.js?v=1c1c5611b1';
 export const shot={azimuth:-24,elevation:31,targetY:6};
 export function build(T,group){
  const {box,place,tree,palm,beam,rand,pick,done}=kit(T,group,654);

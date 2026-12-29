@@ -1,0 +1,375 @@
+{
+ "years": [
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "passes": [
+  7,
+  7,
+  4,
+  6,
+  6
+ ],
+ "cell": 10,
+ "cellMetres": 100,
+ "crs": "EPSG:32644",
+ "bounds": [
+  746900,
+  1966200,
+  755500,
+  1973600
+ ],
+ "affine": [
+  10,
+  0,
+  746900,
+  0,
+  -10,
+  1973600
+ ],
+ "coordinateReference": "x and y give the centre in pixel-edge coordinates of history.json. The first pixel centre is [0.5,0.5].",
+ "orbit": 19,
+ "direction": "descending",
+ "mode": "IW",
+ "season": "1 October to 20 December UTC",
+ "sensor": "Sentinel-1 RTC",
+ "source": "https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc",
+ "attribution": "Contains modified Copernicus Sentinel data 2022–2026. Sentinel-1 RTC processed by Catalyst and provided by Microsoft Planetary Computer under CC BY 4.0.",
+ "license": "https://creativecommons.org/licenses/by/4.0/",
+ "supplementary": "Copernicus Sentinel-2 scene classification via Element 84 Earth Search and AWS for water and visibility exclusions only. See history.json for those three scenes. Slope veto from the existing modified Copernicus GLO-30 surface. See the pilot credits.",
+ "dem": "Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+ "aggregation": "Per pass, use all 100 paired 10 m samples in each 100 m square. Compute the spatial median of VV in dB and of 10 log10(VV/VH) in dB, and the fraction exceeding both −13 dB VV and 9 dB VV/VH. Report each statistic as the median over passes that season. Shares describe radar samples only.",
+ "exclusions": "Retain complete pilot cells with all paired samples, clear reference imagery, no classified water in the cell or its 60 m buffer and low local slope. A missing cell has no published data. Exclusions are approximate.",
+ "screen": "In 2025 and 2026 require VV and VV/VH each at least 2 dB above both 2022 and 2023, with VV above −10 dB. The high-signal fraction must rise from below 35% to at least 35% and by at least 20 percentage points compared with either baseline. Require these conditions to survive dropping any one pass. 2024 is shown for context.",
+ "sensitivity": "alternatingSubsets tests the same thresholds with only passes 1,3,5,… and then 2,4,6,… of each season in chronological order. Shorter sequences can change the result.",
+ "limits": "Exploratory signal screen. Vegetation, moisture, orientation, sensor changes and terrain can affect readings. Sentinel-1D replaced Sentinel-1A in this selection in 2026. Results cannot establish new buildings, construction, approvals, site boundaries or cause. Unflagged cells may still change.",
+ "fields": "radar-grid.json rows hold x, y, five yearly VV/VH medians then five yearly VV medians in dB. Display values are rounded to one decimal. Filters use unrounded readings.",
+ "rawCropHash": "SHA-256 of row-major little-endian float32 samples in band order VV then VH, 740 rows by 860 columns per band.",
+ "terrainSha256": "3679a4ca001f57d606a0671d48b2bb32c699a35d93c736afe7cd124c465153a1",
+ "classification": [
+  {
+   "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/44/Q/QE/2023/11/S2B_44QQE_20231108_0_L2A/SCL.tif",
+   "sha256": "f98348996e4c9c63947ebb45f19882d8e5c3b23450e7567079dcb80c9f7e6f71"
+  },
+  {
+   "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/44/Q/QE/2025/11/S2A_44QQE_20251114_0_L2A/SCL.tif",
+   "sha256": "6d2573010010157347c196a7e922d734f9e866286cc29c5afb9cbac526ba5b6c"
+  },
+  {
+   "url": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/44/Q/QE/2026/11/S2B_44QQE_20261122_0_L2A/SCL.tif",
+   "sha256": "13b8776f908f4eaf4ec07eaad99e07f566291c4cf922825d288bed5ac1934022"
+  }
+ ],
+ "cells": [
+  {
+   "id": "R245-435",
+   "x": 245,
+   "y": 435,
+   "lon": 83.3521878,
+   "lat": 17.7966237,
+   "ratio": [
+    7.2,
+    6.7,
+    7.2,
+    10.7,
+    10.4
+   ],
+   "vv": [
+    -7.0,
+    -7.1,
+    -7.1,
+    -2.9,
+    -2.0
+   ],
+   "share": [
+    0.31,
+    0.28,
+    0.28,
+    0.605,
+    0.575
+   ],
+   "alternatingSubsets": [
+    true,
+    true
+   ]
+  },
+  {
+   "id": "R535-215",
+   "x": 535,
+   "y": 215,
+   "lon": 83.3797907,
+   "lat": 17.8161611,
+   "ratio": [
+    5.7,
+    5.9,
+    6.6,
+    8.9,
+    8.3
+   ],
+   "vv": [
+    -9.9,
+    -9.6,
+    -7.4,
+    -6.0,
+    -5.0
+   ],
+   "share": [
+    0.11,
+    0.08,
+    0.225,
+    0.49,
+    0.445
+   ],
+   "alternatingSubsets": [
+    true,
+    false
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "id": "S1A_IW_GRDH_1SDV_20221001T002236_20221001T002301_045241_05686C_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20221001T002236_20221001T002301_045241_05686C_rtc",
+   "date": "2022-10-01",
+   "platform": "SENTINEL-1A",
+   "time": "2022-10-01T00:22:48.966240Z",
+   "rawCropSha256": "7343b9b1d0561a5d4acd0bacf6fa91d56c3ef1e33298f7d2ef098e7cfb5c0705"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20221013T002236_20221013T002301_045416_056E53_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20221013T002236_20221013T002301_045416_056E53_rtc",
+   "date": "2022-10-13",
+   "platform": "SENTINEL-1A",
+   "time": "2022-10-13T00:22:48.703421Z",
+   "rawCropSha256": "8a0dc6cdc3163d084d815f2e8ca2d01bd81c9d378ec3769057c66a43efd9a8e7"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20221025T002236_20221025T002301_045591_05737D_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20221025T002236_20221025T002301_045591_05737D_rtc",
+   "date": "2022-10-25",
+   "platform": "SENTINEL-1A",
+   "time": "2022-10-25T00:22:49.089504Z",
+   "rawCropSha256": "077f31c11d0988cade803b76db1577f03e28e916679f9bd1a99df1c3e3be40cb"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20221106T002236_20221106T002301_045766_057967_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20221106T002236_20221106T002301_045766_057967_rtc",
+   "date": "2022-11-06",
+   "platform": "SENTINEL-1A",
+   "time": "2022-11-06T00:22:48.638978Z",
+   "rawCropSha256": "582d8fd0d468f26c0a61378712376d113bafddc9871a8d72a284d0d455a1acab"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20221118T002235_20221118T002300_045941_057F4C_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20221118T002235_20221118T002300_045941_057F4C_rtc",
+   "date": "2022-11-18",
+   "platform": "SENTINEL-1A",
+   "time": "2022-11-18T00:22:48.456628Z",
+   "rawCropSha256": "6bc708a5341cea343cd9fad5e5ad72e0ed34d5b6b9c3fc8f7877b43c2338007b"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20221130T002235_20221130T002300_046116_05853F_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20221130T002235_20221130T002300_046116_05853F_rtc",
+   "date": "2022-11-30",
+   "platform": "SENTINEL-1A",
+   "time": "2022-11-30T00:22:48.020178Z",
+   "rawCropSha256": "dbdc47ce91abce0b2772cf8328693333131a344a26e37bfd91dd7874c6f1b4e8"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20221212T002235_20221212T002300_046291_058B36_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20221212T002235_20221212T002300_046291_058B36_rtc",
+   "date": "2022-12-12",
+   "platform": "SENTINEL-1A",
+   "time": "2022-12-12T00:22:47.590742Z",
+   "rawCropSha256": "684ff22720383fbf02c575130b564bf30e52eb3408ce800d00407e2f7f6b375c"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20231008T002241_20231008T002306_050666_061AC7_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20231008T002241_20231008T002306_050666_061AC7_rtc",
+   "date": "2023-10-08",
+   "platform": "SENTINEL-1A",
+   "time": "2023-10-08T00:22:53.944403Z",
+   "rawCropSha256": "75bc6c0b1e1bf91be573963a8af6b5858051dc9a52d6d8a4b05910c80f4099c3"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20231020T002241_20231020T002306_050841_0620BF_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20231020T002241_20231020T002306_050841_0620BF_rtc",
+   "date": "2023-10-20",
+   "platform": "SENTINEL-1A",
+   "time": "2023-10-20T00:22:54.074346Z",
+   "rawCropSha256": "3440d1999db6d2044c55cab0a67b285aa3bbc26d4877fd1f39bbb703484c2932"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20231101T002241_20231101T002306_051016_0626BF_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20231101T002241_20231101T002306_051016_0626BF_rtc",
+   "date": "2023-11-01",
+   "platform": "SENTINEL-1A",
+   "time": "2023-11-01T00:22:53.539927Z",
+   "rawCropSha256": "f65b34a67f86e3f935081a3e755ff6daa774bcce45def5d2db197b0ec5257336"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20231113T002241_20231113T002306_051191_062CC4_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20231113T002241_20231113T002306_051191_062CC4_rtc",
+   "date": "2023-11-13",
+   "platform": "SENTINEL-1A",
+   "time": "2023-11-13T00:22:53.533473Z",
+   "rawCropSha256": "c5f88b4f151f4492e0575f60a468dde246b818cd47b787d063d8ef63dcb2e9c3"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20231125T002240_20231125T002305_051366_0632CE_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20231125T002240_20231125T002305_051366_0632CE_rtc",
+   "date": "2023-11-25",
+   "platform": "SENTINEL-1A",
+   "time": "2023-11-25T00:22:52.648514Z",
+   "rawCropSha256": "8dc6a4ca7b8425b385dd895620af8f3a4f65ad4620d32829fe67131de7950bea"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20231207T002240_20231207T002305_051541_0638D0_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20231207T002240_20231207T002305_051541_0638D0_rtc",
+   "date": "2023-12-07",
+   "platform": "SENTINEL-1A",
+   "time": "2023-12-07T00:22:52.552246Z",
+   "rawCropSha256": "0d8d11eb78592f1e15a6682b40f55207c7116cfbb7d69984a7f256a299deb905"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20231219T002239_20231219T002304_051716_063EEF_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20231219T002239_20231219T002304_051716_063EEF_rtc",
+   "date": "2023-12-19",
+   "platform": "SENTINEL-1A",
+   "time": "2023-12-19T00:22:51.835564Z",
+   "rawCropSha256": "84ee6645610ffaeaa72d9196392bcc844936c7488e2c54e2407b9e4b2a2df970"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20241002T002237_20241002T002302_055916_06D5F8_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20241002T002237_20241002T002302_055916_06D5F8_rtc",
+   "date": "2024-10-02",
+   "platform": "SENTINEL-1A",
+   "time": "2024-10-02T00:22:49.734347Z",
+   "rawCropSha256": "b5ce2a84408ed3925bd5fc02a3b5d295c9768423c16d4c62a96fc0ad4976cfbf"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20241014T002237_20241014T002302_056091_06DCD9_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20241014T002237_20241014T002302_056091_06DCD9_rtc",
+   "date": "2024-10-14",
+   "platform": "SENTINEL-1A",
+   "time": "2024-10-14T00:22:50.231478Z",
+   "rawCropSha256": "2bc13c1ff6192b8d51395612ebf4bfbe9e603be5e877b5bfc752254d21ede901"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20241026T002237_20241026T002302_056266_06E3CF_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20241026T002237_20241026T002302_056266_06E3CF_rtc",
+   "date": "2024-10-26",
+   "platform": "SENTINEL-1A",
+   "time": "2024-10-26T00:22:49.744540Z",
+   "rawCropSha256": "afebd8ed81096f1e673cc1187f5c27db67c39d1f444b268c6ae88cfe3210d8f5"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20241119T002236_20241119T002301_056616_06F1BC_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20241119T002236_20241119T002301_056616_06F1BC_rtc",
+   "date": "2024-11-19",
+   "platform": "SENTINEL-1A",
+   "time": "2024-11-19T00:22:49.411947Z",
+   "rawCropSha256": "b1828c62e1a6fc69858a1d9e7dd879c71c8e56eedb22b50fa63c23e48daaaa7e"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20251009T002228_20251009T002253_061341_07A763_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20251009T002228_20251009T002253_061341_07A763_rtc",
+   "date": "2025-10-09",
+   "platform": "sentinel-1a",
+   "time": "2025-10-09T00:22:41.127991Z",
+   "rawCropSha256": "7d37f63992fc39a8b5215e0a9bd31864fd9e7856b49dac6e659ec8c20d4018fd"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20251021T002228_20251021T002253_061516_07AE6A_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20251021T002228_20251021T002253_061516_07AE6A_rtc",
+   "date": "2025-10-21",
+   "platform": "sentinel-1a",
+   "time": "2025-10-21T00:22:40.762851Z",
+   "rawCropSha256": "1b07c0703e87c9d5e607f8e58dd4b5d0f587bd3a0d8b6289c6ee157c434fbcad"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20251102T002227_20251102T002252_061691_07B56C_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20251102T002227_20251102T002252_061691_07B56C_rtc",
+   "date": "2025-11-02",
+   "platform": "sentinel-1a",
+   "time": "2025-11-02T00:22:40.496659Z",
+   "rawCropSha256": "2895c3486a112365624030840ebf92e0d77b37e22cebf96b899a368c88a4a38d"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20251114T002227_20251114T002252_061866_07BC2E_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20251114T002227_20251114T002252_061866_07BC2E_rtc",
+   "date": "2025-11-14",
+   "platform": "sentinel-1a",
+   "time": "2025-11-14T00:22:39.608334Z",
+   "rawCropSha256": "70e8b5d56815a871445cea84936286a284b8cbcbf2d73e1903c3c2cfd227a542"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20251126T002226_20251126T002251_062041_07C2FD_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20251126T002226_20251126T002251_062041_07C2FD_rtc",
+   "date": "2025-11-26",
+   "platform": "sentinel-1a",
+   "time": "2025-11-26T00:22:38.807781Z",
+   "rawCropSha256": "22ef97d9fe80e0e2791a851171fc52c46fa9707851bbd51f5fc831ec1ecc1e7e"
+  },
+  {
+   "id": "S1A_IW_GRDH_1SDV_20251208T002225_20251208T002250_062216_07C9DB_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1A_IW_GRDH_1SDV_20251208T002225_20251208T002250_062216_07C9DB_rtc",
+   "date": "2025-12-08",
+   "platform": "sentinel-1a",
+   "time": "2025-12-08T00:22:37.791793Z",
+   "rawCropSha256": "7705e8d9661a98d57331eddce26af6bf9a5f984c73a5de2c9b91748cf239f993"
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20261011T002140_20261011T002205_004960_0095BA_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1D_IW_GRDH_1SDV_20261011T002140_20261011T002205_004960_0095BA_rtc",
+   "date": "2026-10-11",
+   "platform": "sentinel-1d",
+   "time": "2026-10-11T00:21:53.078644Z",
+   "rawCropSha256": "5d0ab8e90b87cbe0675bd9af16858a71221960cf4771ced14f919f2d73dc541a"
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20261023T002140_20261023T002205_005135_009BBB_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1D_IW_GRDH_1SDV_20261023T002140_20261023T002205_005135_009BBB_rtc",
+   "date": "2026-10-23",
+   "platform": "sentinel-1d",
+   "time": "2026-10-23T00:21:53.101244Z",
+   "rawCropSha256": "6c18da3f698bfd9932bf95662e1028a8b2bc827aa1bbf8586f900ee76e397c19"
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20261104T002140_20261104T002205_005310_00A1B9_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1D_IW_GRDH_1SDV_20261104T002140_20261104T002205_005310_00A1B9_rtc",
+   "date": "2026-11-04",
+   "platform": "sentinel-1d",
+   "time": "2026-11-04T00:21:52.777501Z",
+   "rawCropSha256": "7920e7669ce275eabfc1e6f00bd6978a55effa098ed7d206f0d9c70d06e3913e"
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20261116T002139_20261116T002204_005485_00A7B8_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1D_IW_GRDH_1SDV_20261116T002139_20261116T002204_005485_00A7B8_rtc",
+   "date": "2026-11-16",
+   "platform": "sentinel-1d",
+   "time": "2026-11-16T00:21:52.262461Z",
+   "rawCropSha256": "ee488d9aae36694c933002179941a693c6fa570e0f7b1857e090ff2538eb1f93"
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20261128T002139_20261128T002204_005660_00ADD8_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1D_IW_GRDH_1SDV_20261128T002139_20261128T002204_005660_00ADD8_rtc",
+   "date": "2026-11-28",
+   "platform": "sentinel-1d",
+   "time": "2026-11-28T00:21:51.722685Z",
+   "rawCropSha256": "df6d4be008087c7cecb00ba67678b076fe439eb4abee137967b44daa67ff9c38"
+  },
+  {
+   "id": "S1D_IW_GRDH_1SDV_20261210T002138_20261210T002203_005835_00B3EB_rtc",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1D_IW_GRDH_1SDV_20261210T002138_20261210T002203_005835_00B3EB_rtc",
+   "date": "2026-12-10",
+   "platform": "sentinel-1d",
+   "time": "2026-12-10T00:21:51.154636Z",
+   "rawCropSha256": "07769ba50e39b7fc31db1f33c61c185abd126b812827d8540c34d6a306ffc5a8"
+  }
+ ],
+ "gridSha256": "1c2d3296598151b53f2fe0f0d49035a0eb85fef4d185d36615c56123f0c8ea65"
+}

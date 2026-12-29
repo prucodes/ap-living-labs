@@ -1,5 +1,5 @@
 // Imagined waterfront design for discussion, with no real project geometry.
-import {kit} from './kit.js?v=0a572612db';
+import {kit} from './kit.js?v=1c1c5611b1';
 export const shot={azimuth:23,elevation:27,targetY:13};
 export function build(T,group){
  const {box,place,beam,tree,palm,pick,rand,done}=kit(T,group,291);
