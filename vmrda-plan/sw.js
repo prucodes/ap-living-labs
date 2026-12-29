@@ -10,28 +10,54 @@
  *                  because the numbers and the wording are the product.
  *   tiles          cache first, capped. 8,134 tiles exist and nobody needs all
  *                  of them; you keep the ones you actually looked at.
+ *   3D modules     exact release URL, fetched once and kept for offline use.
  *   everything else stale while revalidate, so the sheet, the places and the
  *                  schedule open instantly and refresh behind you.
  *
  * Nothing here is written by the page and nothing leaves the device.
  */
-const BUILD = "91549b3498";
+const BUILD = "202e9dc4e0";
 const SHELL_CACHE = "vmr-shell-" + BUILD;
 const TILE_CACHE = "vmr-tiles-v1";
 const ASSET_CACHE = "vmr-assets-" + BUILD;
 const TILE_CAP = 1400;
 
-/* Small, and needed before anything can be answered. The sheet images and the
- * traced polygons are deliberately not here: they are megabytes each, and the
- * runtime cache picks them up the moment they are actually used. */
-const SHELL = ["./", "./index.html", "./places.json", "./rules.json",
-               "./locality_layer.json", "./tanks_all.json"];
+const SHELL = ["./places.json", "./rules.json", "./locality_layer.json", "./tanks_all.json"];
+const openCache = name => caches.open(name).catch(() => null);
+const match = (cache, req) => cache?.match(req).catch(() => null);
+
+/* Registration happens after the first map has loaded. Seed only images that
+ * are already in the HTTP cache, without downloading the other plan. */
+async function keepFirstMap() {
+  const cache = await openCache(ASSET_CACHE);
+  if (!cache) return;
+  await Promise.allSettled(["final_plan.jpg", "final_zones.png", "plan.jpg",
+                             "zones.png", "basemap.jpg"].map(async file => {
+    const res = await fetch(file, {mode: "same-origin", cache: "only-if-cached"});
+    if (res.ok && res.headers.get("Content-Type")?.startsWith("image/")) {
+      await cache.put(file, res);
+    }
+  }));
+}
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(SHELL_CACHE)
-    .then((c) => c.addAll(SHELL))
-    .then(() => self.skipWaiting())
-    .catch(() => self.skipWaiting()));     /* a failed precache must not block */
+  e.waitUntil((async () => {
+    const cache = await openCache(SHELL_CACHE);
+    if (cache) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+      const [page] = await Promise.allSettled([
+        freshFirst(new Request(new URL("./index.html", location.href))),
+        keepFirstMap(),
+        ...SHELL.map(file => cache.add(new Request(new URL(file, location.href),
+          {signal: controller.signal})))
+      ]);
+      clearTimeout(timer);
+      // A disconnected upgrade must not evict a working offline reader.
+      if (self.registration.active && !page.value?.ok) throw Error("Reader update unavailable");
+    }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (e) => {
@@ -49,47 +75,65 @@ async function trim(cache, cap) {
   for (let i = 0; i < keys.length - cap; i++) await cache.delete(keys[i]);
 }
 
-async function tileFirst(req) {
-  const cache = await caches.open(TILE_CACHE);
-  const hit = await cache.match(req);
+async function tileFirst(e) {
+  const req = e.request;
+  const cache = await openCache(TILE_CACHE);
+  const hit = await match(cache, req);
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok) { await cache.put(req, res.clone()); trim(cache, TILE_CAP); }
+  if (cache && res.ok) e.waitUntil(cache.put(req, res.clone())
+    .then(() => trim(cache, TILE_CAP)).catch(() => {}));
   return res;
 }
 
 /* A directory URL can receive an empty 200 from an edge cache. Validate
  * navigation responses before caching, then try the explicit HTML file. */
-async function validPage(res) {
+async function validPage(res, progress) {
   if (!res || !res.ok) return false;
-  const text = await res.clone().text();
-  return /<html[\s>]/i.test(text) && /id=["']cv["']/i.test(text);
+  const reader = res.clone().body?.getReader();
+  if (!reader) return false;
+  const decoder = new TextDecoder();
+  let text = "";
+  for (;;) {
+    const {value, done} = await reader.read();
+    if (done) break;
+    progress?.();
+    text += decoder.decode(value, {stream: true});
+  }
+  text += decoder.decode();
+  return /<html[\s>]/i.test(text) && /id=["']cv["']/i.test(text) && /<\/html>\s*$/i.test(text);
+}
+
+/* Include response-body validation in the deadline. A slow download that is
+ * making progress gets more time than an edge that has gone silent. */
+async function networkPage(req, cacheMode, idleMs = 6000) {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const limit = setTimeout(abort, 45000);
+  let idle;
+  const progress = () => {clearTimeout(idle); idle = setTimeout(abort, idleMs)};
+  progress();
+  try {
+    const res = await fetch(req, {cache: cacheMode, signal: controller.signal});
+    if (await validPage(res, progress)) return res;
+  } catch (err) { /* Try the cached page or the explicit file. */ }
+  finally {clearTimeout(idle); clearTimeout(limit)}
 }
 async function freshFirst(req) {
-  const cache = await caches.open(SHELL_CACHE);
-  try {
-    const res = await fetch(req, { cache: "no-cache" });
-    if (await validPage(res)) {
-      await cache.put(req, res.clone()).catch(() => {});
-      return res;
-    }
-  } catch (err) { /* Fall back to another response. */ }
+  const cache = await openCache(SHELL_CACHE);
   const url = new URL(req.url);
-  if (url.pathname.endsWith("/")) {
+  const directory = url.pathname.endsWith("/");
+  let res = await networkPage(req, "no-cache");
+  if (!res && directory) {
     url.pathname += "index.html";
-    try {
-      const res = await fetch(url.href, { cache: "reload" });
-      if (await validPage(res)) {
-        await cache.put(req, res.clone()).catch(() => {});
-        await cache.put("./index.html", res.clone()).catch(() => {});
-        return res;
-      }
-    } catch (err) { /* Fall back to another response. */ }
+    res = await networkPage(url.href, "reload", 3500);
   }
-  for (const key of [req, "./index.html"]) {
-    const hit = await cache.match(key);
-    if (await validPage(hit)) return hit;
+  if (res) {
+    if (cache) await cache.put("./index.html", res.clone()).catch(() => {});
+    return res;
   }
+  const hit = await match(cache, "./index.html");
+  if (hit && await validPage(hit).catch(() => false)) return hit;
   return new Response(
     '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width">' +
     '<title>VMR Plan Reader</title><body style="background:#10212b;color:#eff6f7;font:18px system-ui;padding:10vh 8vw">' +
@@ -99,13 +143,24 @@ async function freshFirst(req) {
   );
 }
 
-async function cacheThenUpdate(req) {
-  const cache = await caches.open(ASSET_CACHE);
-  const hit = await cache.match(req);
-  const net = fetch(req).then((res) => {
-    if (res.ok) cache.put(req, res.clone());
-    return res;
-  }).catch(() => hit);
+async function cacheThenUpdate(e, url) {
+  const req = e.request;
+  const cache = await openCache(ASSET_CACHE);
+  let hit = await match(cache, req);
+  if (!hit && SHELL.some(file => url.href === new URL(file, location.href).href)) {
+    hit = await match(await openCache(SHELL_CACHE), req);
+  }
+  /* Module URLs include the release, including dynamic imports. Never match
+   * another release. Revalidate legacy unversioned URLs on a cache miss. */
+  const module = url.pathname.endsWith(".js") && url.pathname.includes("/works/");
+  if (hit && module && url.searchParams.has("v")) return hit;
+  const net = fetch(req, module ? {cache: "no-cache"} : {});
+  if (cache) e.waitUntil(net.then(res => {
+    if (!res.ok || res.headers.get("Content-Length") === "0") return;
+    if (module && !/javascript/i.test(res.headers.get("Content-Type") || "")) return;
+    return cache.put(req, res.clone());
+  }).catch(() => {}));
+  if (module && hit) return net.then(res => res.ok ? res : hit, () => hit);
   return hit || net;
 }
 
@@ -140,8 +195,8 @@ self.addEventListener("fetch", (e) => {
   if (req.mode === "navigate" || url.pathname.endsWith("/index.html")) {
     e.respondWith(freshFirst(req));
   } else if (url.pathname.includes("/t/")) {
-    e.respondWith(tileFirst(req));
+    e.respondWith(tileFirst(e));
   } else {
-    e.respondWith(cacheThenUpdate(req));
+    e.respondWith(cacheThenUpdate(e, url));
   }
 });

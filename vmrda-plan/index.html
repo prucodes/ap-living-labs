@@ -5,7 +5,17 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VMR Plan Reader</title>
-<meta name="vmr-release" content="91549b3498">
+<meta name="vmr-release" content="202e9dc4e0">
+<script>
+// Warm the module graph only when a shared link explicitly opens 3D.
+if(location.hash.startsWith('#works=')){
+  for(const file of ['explorer','scene','three-160']){
+    const link=document.createElement('link');
+    link.rel='modulepreload';link.href='./works/'+file+'.js?v=202e9dc4e0';
+    document.head.appendChild(link);
+  }
+}
+</script>
 <!-- Layered map mark shared with the header. Inline icons keep the viewer self-contained. -->
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEoklEQVR4AbSXb2iVZRjGr/ew3Epbrpz7U1bqLMJSrECYi51ibv3BD2kw84sfKrCMhs0cyKbYosyyYWRzYIEWs0FmMLAmoidWmWAbrPyyrCyLVhN1y9BMe3t+z3je3r3neM423DjX+9zvc9/3dV3PnwNnMaX4y4/HCwvK4vWFZfHOgrLyARP7Y0P5wBBHvB7OFFKKRScL77t/TeyifjPzjb5UJnm5GvOflzvEoUY44Y5SBQby7qm4rnBB/EPf91+NFl2pd7jRQMtxBgaycy6+43ta4hLjNaKBluO3BqYuKF9Iwk2O94iWOw5rwPO8faMVnXnnLD3TWKPNe95S1dKHR9sujoOLGTO3u3403U4YceIfen9SybzZ1sRojZiL+WTMk6pGYgAxRAGx69nWtENgf+KIQOz6PHkTJrh02hHtmC9/Ttoqk2RlYeHenl7taWnVtoY3pAsXtKl5ncWKVctVubjCHg09pjXtB21zBy7/PWelCFdW/3/GiG/f2KLSnH6tvPca3XFDtj5pbbdCM267RQsfKRcjPZnvh5drDNjeYQ8njDhxOHn00BHVVt2s5w2Wzi/Qrqdu14H2hM4Ong2XBTFG2A0QTIaClAZKzA2PCrueMydPqXhytntV/rVXKWdCls7/dS6YiwaYmDl7VnTavqc00PHBXr3dsEX72vbaIm56S9NOrXn6RZ06d0nvHjqp/j//sbnNHT9r4sQcTSnKt+/Rx/fffme54IvmeI/xSAUaMdLc2GxvOTVcstqXajR1zlzNXXdYM+q+0ntdg7q6uEgYpMaBfkQBsZuPjikN3HpXSVB3rOuoLvX9oenFU+zlIvHQskVa37JBNRtX64UtDaqpX2Fz7BC7xc5FhcOccDgkGYgve1DLX14pxnATu1H76LPBsUzKnTRs27n9FZWl2lr3mqh1AnDAB4jdvBuTDCRaP9VnuzpU/nhVYMQVM0LO6lgl74AtZq5j58e8BkAUIAzn8W+OBTkXJBkggYkNi1YFRta3N9kdIQcQxAgmEAbMkQPsHj0II7pj7VbBSS6KlAbypt1k62hyztkRSCG3SfPARFgYQVZMrRNGnNhxmrZhnyQD00vna171YjHShAlIMEIn5JhAjHdAjDAgph444burl1hO+KgPI8nAj18eFsCAM0IDRsLHghhGGAHCmKQGYXqc8ORpN1rO0yd+YXoYkgyQxcCB19+0TRh5YPVzdkfIRY0gjCArJkeN60H4zIlf1d32keUiF0VKA64IIwASR8pIHjFEHTDBFrNqauhBuKttt1KtHA5gDPiDBJcDBiBhpAZygBiigBhhjoxVd5sVd2UQhkvyB80PEq9n6CX9EwPhY0EMI2FhV5NuxWEVT16P+UGijvBkptiJMGKAFbvtZi5Tfzhv/mfoiP2bpe3hyZHGiHWbrQZdI9ruZGYvS+/H+hOJPvOruC45nXmGrQaZK1NUeN4rfYnEcXMJpb7Og5s8X7tTlI3LFFq/dx5cC7k1QPD3+awnSBCPJ9BAy2kEBk5/vX+g74vEY2M9DkeYboQbDbRcXWDATXAc5mIWmfcGT/qc76qJx/jxB4c41AAn3FGi/wAAAP//NertEgAAAAZJREFUAwAAOFKHZ0v2EwAAAABJRU5ErkJggg==">
 <link rel="icon" type="image/svg+xml" sizes="any" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%20width%3D%2240%22%20height%3D%2240%22%20fill%3D%22none%22%20stroke-linejoin%3D%22round%22%3E%0A%20%20%20%20%20%20%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2212%22%20fill%3D%22%23173c40%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M6%2024%2020%2032%2034%2024%22%20stroke%3D%22%2359b0ae%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M6%2019%2020%2027%2034%2019%22%20stroke%3D%22%2396efcf%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22M6%2014%2020%206%2034%2014%2020%2022Z%22%20fill%3D%22%23a4ebd4%22%2F%3E%0A%20%20%20%20%20%20%3Cpath%20d%3D%22m11%2017%208-3%202-5%206%201M19%2014l6%205%22%20stroke%3D%22%231a5456%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%20%20%20%20%3Ccircle%20cx%3D%2219%22%20cy%3D%2214%22%20r%3D%223%22%20fill%3D%22%23ffd383%22%20stroke%3D%22%23194447%22%20stroke-width%3D%221.4%22%2F%3E%0A%20%20%20%20%3C%2Fsvg%3E">
@@ -530,7 +540,7 @@
   .boot.off{opacity:0;pointer-events:none}
   .boot div{text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.15em;
     text-transform:uppercase;color:var(--faint)}
-  .bar{width:190px;height:2px;background:var(--line);border-radius:2px;margin:13px auto 0;overflow:hidden}
+  .bar{width:min(252px,72vw);height:4px;background:var(--line);border-radius:2px;margin:13px auto 0;overflow:hidden}
   .bar i{display:block;height:100%;width:0;background:var(--cy);transition:width .3s}
 
 
@@ -1083,7 +1093,7 @@
   .brandmark{border:0;width:36px;height:36px}.brandmark img{width:100%;border-radius:10px}
   .brand b{font-size:16px}.find input::placeholder{color:var(--faint)}
   header{background:#0d1b24;gap:10px 16px;padding-top:12px}
-  .workspace-button,.brief-step,.jump,.stop-row button,.bay-feature,.quick-pair button{transition:background-color .18s,border-color .18s,transform .18s}
+  .workspace-button,.brief-step,.jump,.stop-row button,.brief-guide,.quick-pair button{transition:background-color .18s,border-color .18s,transform .18s}
   .workspace-button.primary,.quick-pair button:first-child{background:var(--mint);border-color:transparent;color:#0a302d}
   .workspace-button.bay-nav{color:var(--mint);background:#163034;border-color:#34605b}
   .bay-nav:hover,.jump:hover,.stop-row button:hover{background:#275353}
@@ -1094,17 +1104,35 @@
   .brief-stamp{margin-bottom:12px}.brief-scroll p{line-height:1.5;margin-bottom:15px}
   .brief-steps{margin:11px 0 17px;gap:6px}.brief-step{padding:10px 12px;grid-template-columns:18px auto 16px}
   .brief-step b{font-size:13px}.brief-step small{margin-top:1px}
-  .bay-feature{display:block;width:100%;text-align:left;position:relative;overflow:hidden;isolation:isolate;
-    background:#14343c;border:1px solid #49867eaa;border-radius:15px;padding:14px 16px;color:#effaf6}
-  .bay-feature::before{content:"";position:absolute;inset:0;z-index:-1;
-    background:linear-gradient(95deg,#0c3439 2%,#0d393fcf 55%,#1537404a),url("basemap.jpg") 68% 51%/420% auto;
-    transition:transform .6s ease}
-  .bay-feature:hover:before{transform:scale(1.06)}
-  .bay-feature:hover{border-color:#a2ddca}.bay-feature strong{display:block;font-size:24px;letter-spacing:-.04em;line-height:1.25;margin:4px 0}
-  .bay-feature>span{display:block;max-width:220px;font-size:12px;line-height:1.45;color:#dbebe6}
-  .bay-feature .eyebrow{color:#acebd5;font-size:10px}
-  .bay-feature b{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:590;margin-top:12px;color:var(--mint)}
-  .bay-feature i{font:18px/1 system-ui}.brief-disclaimer{font-size:11px;line-height:1.5}
+  /* Art and copy have separate columns even on narrow briefing panels. */
+  .brief-guides{display:grid;gap:12px}
+  .brief-guide{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) min(37%,160px);
+    align-items:center;text-align:left;padding:0;border-radius:14px;overflow:hidden;min-height:100px;
+    border:1px solid #367066;color:#f4fffb;background:linear-gradient(112deg,#0c3839,#0b5852)}
+  .brief-guide .guide-copy{padding:15px 0 15px 16px;line-height:1.24}
+  .brief-guide strong{display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:-.035em;font-weight:640}
+  .brief-guide i{color:var(--mint);font:16px/1 system-ui;transition:transform .22s ease}
+  .brief-guide small{display:block;font-size:12.5px;line-height:1.45;color:#d2e9e4;margin-top:6px}
+  .brief-guide .guide-art{width:100%;align-self:stretch;position:relative;overflow:hidden;
+    mask-image:linear-gradient(to right,transparent,#000 24%);transition:transform .5s ease;transform-origin:right bottom}
+  .brief-guide svg{position:absolute;inset:0;width:100%;height:100%}
+  .bay-feature{background:#102f41;border-color:#345c70}
+  body:not(.loading) .bay-feature .guide-art{background:linear-gradient(90deg,#102f4166,transparent 50%),url("basemap.jpg") 69% 51%/865% auto}
+  .bay-feature small{color:#cbdfea}
+  .brief-guide:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+  @media(hover:hover){
+    .brief-guide:enabled:hover{border-color:var(--mint);transform:translateY(-1px)}
+    .brief-guide:enabled:hover .guide-art{transform:scale(1.045)}
+    .brief-guide:enabled:hover i{transform:translate(2px,-2px)}
+  }
+  .brief-guide:active:enabled{transform:scale(.99)}
+  .brief-disclaimer{font-size:11px;line-height:1.5}
+  @media(min-width:610px) and (max-width:900px) and (max-height:480px){
+    #briefPanel .brief-scroll{max-width:780px;padding:12px 20px}
+    .brief-scroll h1{font-size:26px}.brief-scroll h1 br{display:none}
+    .brief-stamp{margin-bottom:6px}
+    .brief-guides,.brief-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
   .read{width:min(386px,46vw);border-radius:17px;display:flex;flex-direction:column;max-height:calc(100% - 82px);box-shadow:0 15px 48px #07171e60}
   .read .rh{padding:9px 16px;flex:none}.read .sw{display:none}.read .rn,.mobile-place b{font-size:21px;font-weight:620;letter-spacing:-.035em;overflow-wrap:anywhere}
   .read .rx,.mobile-place button{color:#bdcdd6;border:1px solid var(--line);font-size:21px;border-radius:10px;min-width:34px;height:34px;line-height:1}
@@ -1351,6 +1379,9 @@
   }
   #boot .workspace-button{font:14px system-ui;letter-spacing:0;text-transform:none;min-height:44px;margin-top:14px}
   #boot>div{max-width:90vw}
+  #boot .boot-brand{display:flex;align-items:center;justify-content:center;gap:10px;color:#eef8f7;font:600 18px system-ui;letter-spacing:-.6px;text-transform:none;margin-bottom:21px}
+  #boot .boot-brand img{width:36px;height:36px;border-radius:10px}
+  #boot #bootBytes{display:block;margin:11px 0;color:#a3ead7;font:12px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.3px;text-transform:none}
   #bootHint{font:13px/1.5 system-ui;letter-spacing:0;text-transform:none;color:#b8cbd2;max-width:320px;margin:15px auto 0}
   #bootFailure{font:13px/1.5 system-ui;color:#bacbd3}
   .analytics-settings{padding:13px;border:1px solid var(--line);border-radius:10px;margin:16px 0}
@@ -1361,6 +1392,361 @@
   #appUpdate strong{font-size:14px}#appUpdate p{font-size:12px;color:#c0dacf;margin:3px 0 0}
   #appUpdate .workspace-button{min-height:40px}
   @media(max-width:390px){#appUpdate{gap:8px;padding:11px}#appUpdate .workspace-button{padding:8px}}
+</style>
+<style>/* Projects are opt-in. In-stage regional mode. */
+.vw-near{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0}.vw-near button,#vw-open{color:#c9f5d7;background:#124e49;font-size:12px;border-radius:9px;padding:9px;font-weight:650}
+#works{--dark:#102e32;--teal:#086355;--pale:#e2f1df;--muted:#526762;--line:#d7ded4;box-sizing:border-box;position:absolute;inset:0;margin:0;width:100%;height:100%;padding:0;color:var(--dark);background:#fafbf6;border:none;border-radius:0;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;box-shadow:0 35px 110px #00131aaa;overflow:hidden;letter-spacing:0;text-align:left;z-index:25;color-scheme:light}
+#works *{box-sizing:border-box}#works [hidden]{display:none!important}
+#works button,#works input {font:inherit;color:inherit;letter-spacing:normal;border-radius:9px;box-shadow:none;transition:background .17s}
+#works button{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13px;line-height:1.25;font-weight:600;padding:10px;border:0;min-height:40px;cursor:pointer;background:none;text-transform:none}
+#works button:hover{background:#49695820}
+#works :focus-visible{outline:3px solid #fd9838;outline-offset:-3px}
+#works button:disabled{cursor:default;opacity:.5}
+#works .vw-notice:not(:empty),#works .vw-message:not(:empty){position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:82%;background:#072f33ed;color:white;padding:15px 20px;font-size:14px;line-height:1.5;border-radius:15px;z-index:2}
+#works .vw-notice:not(:empty){top:12%}
+#works .vw-foot button,#works .vw-decision button,#works .vw-save{background:#d3f3ac;color:#073731;font-weight:650;padding:12px 16px;flex:none}
+#works .vw-info{overflow:auto;min-width:0;padding:24px 26px 38px;overscroll-behavior:contain;background:#fafbf6}
+#works .vw-info .vw-heading{display:block;position:static;box-shadow:none;height:auto;background:none;color:inherit;border:none;padding:0}
+#works h2,#works h3,#works h4,#works p{color:inherit;font-family:inherit;text-transform:none;font-weight:620;margin:0;line-height:1.18}
+#works h2{font-size:clamp(27px,2.6vw,36px);margin:6px 0 16px;letter-spacing:-1.45px}
+#works h3{font-size:21px;letter-spacing:-.6px}
+#works h4{font-size:16px;letter-spacing:-.3px;margin:22px 0 8px}
+#works .vw-info p{font-size:14px;line-height:1.53;letter-spacing:0;color:#405657;font-weight:400;margin:7px 0 12px}
+#works small{display:block;color:var(--teal);font-size:11px;font-weight:670;letter-spacing:1.2px;text-transform:uppercase}
+#works .vw-view{display:flex;border-bottom:1px solid var(--line);margin:0 0 20px;gap:18px}
+#works .vw-view button{font-size:14px;color:var(--muted);padding:10px 0;border-radius:0;border-bottom:3px solid transparent}
+#works .vw-view button[aria-pressed=true]{color:var(--teal);border-color:currentColor}
+#works .vw-facts{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px;margin-bottom:16px;font-variant-numeric:tabular-nums}
+#works .vw-facts strong{font-size:clamp(16px,1.53vw,21px);letter-spacing:-.7px;line-height:1.2}
+#works .vw-facts small,#works .vw-out small{letter-spacing:0;text-transform:none;font-size:12px;font-weight:480;color:var(--muted);margin-top:4px}
+#works .vw-decision{background:#0a4646;color:#fff;padding:20px;border-radius:15px;margin:18px 0 0}
+#works .vw-decision small{color:#a3dbcc;margin-bottom:8px}
+#works .vw-decision button{margin-top:17px}
+#works .vw-sources{display:grid;gap:5px;font-size:13px}
+#works a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+#works details{font-size:13px;padding:12px 0;margin:10px 0;border-top:1px solid var(--line)}
+#works summary{cursor:pointer;color:var(--teal);font-weight:600;min-height:30px}
+#works .vw-info .vw-warn{color:#8c4b15;font-size:13px;margin-bottom:16px}
+#works .vw-range{display:block;font-size:14px;font-weight:600}
+#works .vw-range b{float:right;color:var(--teal)}
+#works input[type=range]{display:block;width:100%;height:34px;accent-color:var(--teal);cursor:pointer}
+#works .vw-out{display:grid;grid-template-columns:1fr 1fr;padding:15px 14px;gap:10px;border-radius:12px;background:#e2f1e2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#works .vw-out>small,#works .vw-out table{grid-column:1/-1}
+#works .vw-out table{width:100%;font-size:13px;text-align:right;border-collapse:collapse;table-layout:fixed}
+#works .vw-out th,#works .vw-out td{font:inherit;letter-spacing:0;text-transform:none;text-align:right;color:#0c3535;padding:5px 0;border-bottom:1px solid #b9d3c5}
+#works .vw-out th{font-weight:650}#works .vw-out th:first-child{text-align:left;width:24%}
+#works .vw-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:7px 0}
+#works .vw-fields label{font-size:12px;font-weight:600}
+#works .vw-fields input{display:block;margin-top:4px;background:white;color:#062b29;border:1px solid #bcc9bf;width:100%;font-size:16px;padding:10px}
+#works input:invalid{border-color:#b44;background:#fff5ec}
+#works .vw-save{background:var(--teal);color:white}
+#vw-marks{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+#vw-marks button,#vw-marks i,#works .vw-pins i,#works .vw-pins button{position:absolute;top:0;left:0}
+#vw-marks button,#works .vw-pins button{color:white;pointer-events:auto;border:1px solid #a6f5d9b0;border-radius:10px;background:#092930ef;min-height:36px;box-shadow:0 3px 14px #051b2f50;font-size:12px;font-weight:620;white-space:nowrap;letter-spacing:-.1px}
+#vw-marks button{width:106px;height:36px;padding:0 2px;cursor:pointer}
+#vw-marks button:hover,#works .vw-pins button:hover{background:#076259}
+#vw-marks i,#works .vw-pins i{transform-origin:left center;pointer-events:none;height:2px;background:#feffeb;box-shadow:0 0 4px #001e26}
+#vw-marks i:before,#works .vw-pins i:before{content:'';position:absolute;width:9px;height:9px;top:-5px;left:-5px;border-radius:50%;background:#efab54;border:2px solid #fff;box-shadow:0 0 0 2px #073b39}
+#vw-marks button,#works .vw-pins button{z-index:1}
+#vw-marks[hidden],#works[hidden],#works .vw-stage.vw-testing .vw-trial,body.vw-on #stage>:not(#works){display:none!important}
+body.vw-on #stage{touch-action:auto}
+body.vw-on header nav.maptools .seg:not(.vseg),body.vw-on .maptools :is(.satwrap,.ico),body.vw-on .maptools #vCmp{display:none}
+#vw-open{min-height:35px;flex:none;background:#1e6057;padding:7px 13px}
+body.vw-on #vw-open{margin-left:auto;order:1}
+body.vw-on .maptools:before{content:"3D map";font-weight:630;font-size:13px;color:#c7f5e0}
+body.vw-on .maptools:after{content:"Drag to orbit · Shift + drag to pan · Select the ground to read the plan";font-size:12px;color:#b0c6ce;order:0}
+#works{display:grid;grid-template-columns:minmax(0,1fr) min(380px,34%);cursor:default}
+#works .vw-stage{position:relative;isolation:isolate;min-width:0;overflow:hidden;background:linear-gradient(#7eadc1,#fce5b8 42%,#183641 73%);color:white}
+#works .vw-stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#works .vw-stage canvas:active{cursor:grabbing}
+#works .vw-stage::after{pointer-events:none;position:absolute;inset:0;content:'';background:linear-gradient(180deg,#08283542,transparent 20%,transparent 77%,#03253457)}
+#works .vw-stage .vw-pins{position:absolute;inset:0;z-index:1;pointer-events:none}
+#works .vw-switch,#works .vw-tools,#works .vw-inspect,#works .vw-options,#works .vw-layer,#works .vw-caption{display:flex;z-index:2;position:absolute;padding:4px;gap:1px;align-items:center;background:#081e28ed;border:1px solid #b9e9df48;backdrop-filter:blur(14px);border-radius:13px;box-shadow:0 5px 20px #061a2526}
+#works .vw-switch{left:20px;top:19px}
+#works .vw-switch button[data-do=region]{gap:5px}
+#works .vw-switch svg{width:15px;height:15px}
+#works .vw-caption{right:20px;top:19px;padding:11px 14px;font-size:12px;color:#e6eeef;font-weight:540}
+#works .vw-caption span{color:#9feccb;font-weight:680;margin-right:5px}
+#works .vw-layer{left:18px;bottom:16px;width:min(336px,53%)}
+#works .vw-layer>div{display:flex;align-items:center;width:100%;gap:4px}
+#works .vw-layer button{flex:none;white-space:nowrap;font-size:12px;color:#d9f9ed}
+#works .vw-layer input[type=range]{width:100%;min-width:0;height:34px;accent-color:#abebc6}
+#works .vw-tools{right:16px;top:50%;transform:translateY(-50%);flex-direction:column}
+#works .vw-tools button{width:39px;min-height:39px;padding:6px}
+#works .vw-tools [data-do=pan]{font-size:21px}
+#works .vw-tools .vw-compass{flex-direction:column;gap:1px;font-size:10px}
+#works .vw-compass i{font-style:normal;color:#ffbc81;font-size:13px}
+#works .vw-stage button:hover{background:#194d4b}
+#works .vw-stage button[aria-pressed=true]{background:#baf3d3;color:#103b3a}
+#works .vw-stage button[aria-pressed=true]:hover{background:#ddf6be}
+#works .vw-options{top:53%;right:69px;align-items:stretch;flex-direction:column}
+#works .vw-options button{width:149px}
+#works .vw-inspect{left:50%;bottom:80px;transform:translateX(-50%);gap:10px;padding-left:14px;white-space:nowrap;font-size:12px}
+#works .vw-inspect [data-do=point]{background:#d8f4b8;color:#083b3b}
+#works .vw-pins button.vw-trial{background:#07292eee;border-radius:32px;border-color:#dfefae;padding:9px 14px}
+#works .vw-credit{position:absolute;z-index:1;bottom:21px;right:16px;display:flex;flex-direction:column;align-items:flex-end;gap:5px;pointer-events:none;font-size:11px;text-shadow:1px 1px 3px #031b2c,0 0 7px #031b2c}
+#works .vw-credit span{background:#0c2528c9;border-radius:5px;font-size:10px;padding:3px 6px;color:white}
+#works .vw-scale{text-align:center;white-space:nowrap;border:2px solid white;border-top:0;line-height:9px;height:14px}
+#works .vw-info{padding:19px 22px 45px;min-height:0;touch-action:pan-y;scrollbar-width:thin}
+#works .vw-strip{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+#works .vw-strip small{color:#466961;font-size:10px}
+#works .vw-strip button{min-height:30px;padding:5px 7px}
+#works .vw-heading h2{font-size:clamp(26px,2.2vw,34px);letter-spacing:-1.2px}
+#works .vw-nav{position:static;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0;margin:0 0 15px}
+#works .vw-nav button{background:#eaf0e7;justify-content:flex-start;color:#193e40;letter-spacing:-.1px;padding:8px;font-size:12px}
+#works .vw-nav button[aria-pressed=true]{background:#064f4a;color:white}
+#works .vw-nav button:hover{box-shadow:inset 0 0 0 1.4px #32715c}
+#works .vw-foot{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:9px}
+#works .vw-foot b,#works .vw-foot span{display:block;font-size:11px;color:#365455}
+#works .vw-foot b{font-size:12px;margin-bottom:2px}
+#works .vw-foot button{padding:10px;flex:none;background:#e0eddb;font-size:12px}
+#works .vw-facts{grid-template-columns:1.3fr 1fr 1fr}
+#works .vw-facts strong{font-size:clamp(16px,1.35vw,21px)}
+#works .vw-list{display:grid}
+#works .vw-list button{justify-content:space-between;padding:15px 4px;font-size:14px;border-top:1px solid var(--line);text-align:left;gap:14px}
+#works .vw-list span{flex:1}
+#works .vw-list small{margin-top:4px;font-size:10px;letter-spacing:0}
+#works .vw-wait{grid-area:1/1/-1/-1;place-self:center;text-align:center;color:#092d30;padding:22px}
+#works .vw-wait>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+#works .vw-wait button,#works .vw-stage .vw-message button{min-height:44px;background:#c4f6da;color:#0a3433;padding:10px 16px;border-radius:10px}
+#works .vw-wait button[data-retry]{background:#075c4d;color:white}
+#works .vw-stage .vw-message button{display:flex;margin:10px auto 0}
+#works .vw-unavailable .vw-pins{display:none}
+#works .vw-unavailable canvas{visibility:hidden}
+#works .vw-notice:not(:empty),#works .vw-message:not(:empty){z-index:5}
+@media(max-width:1070px){
+ #works{grid-template-columns:minmax(0,1fr) 321px}
+ #works .vw-info{padding:15px 16px 45px}
+ #works .vw-caption{right:auto;left:14px;top:65px;padding:5px 9px;font-size:10px}
+ #works .vw-switch{left:14px;top:12px}
+ #works .vw-switch button{min-height:33px;font-size:12px}
+ #works .vw-tools{right:9px}
+ #works .vw-tools button{width:35px;min-height:35px}
+ #works .vw-layer{left:10px;bottom:12px;width:239px}
+ #works .vw-credit span{max-width:155px;font-size:9px}
+ #works .vw-nav button{font-size:11px}
+ #works .vw-inspect{white-space:normal;width:80%;justify-content:space-between;gap:3px}
+ #works .vw-inspect button{flex:none}
+}
+@media(max-width:760px) and (min-height:481px),(max-width:567px){
+ #works{grid-template-columns:1fr;grid-template-rows:clamp(305px,51%,600px) minmax(0,1fr)}
+ #works .vw-info{padding:16px 16px 38px}
+ #works .vw-strip{float:right;margin:0;border:0;padding:0}
+ #works .vw-strip small{display:none}
+ #works .vw-heading h2{margin-bottom:10px;padding-right:18px;font-size:25px}
+ #works .vw-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:9px}
+ #works .vw-nav button{flex-direction:column;white-space:nowrap;font-size:clamp(9px,2.55vw,12px);padding:6px 0;gap:3px}
+ #works .vw-switch{left:8px;top:calc(8px + env(safe-area-inset-top));padding:3px}
+ #works .vw-switch button{min-height:31px;font-size:11px;padding:7px 9px}
+ #works .vw-caption{top:calc(53px + env(safe-area-inset-top));left:9px;padding:5px 8px;font-size:9px}
+ #works .vw-stage .vw-tools{right:6px;top:49%;padding:3px}
+ #works .vw-tools button{min-height:33px;width:33px}
+ #works .vw-layer{left:8px;bottom:20px;width:calc(100% - 82px);max-width:310px;padding:2px}
+ #works .vw-layer button{font-size:11px;min-height:31px;padding:6px}
+ #works .vw-layer input[type=range]{height:27px}
+ #works .vw-credit{right:9px;bottom:0;gap:10px;font-size:9px}
+ #works .vw-credit span{max-width:none;font-size:9px;padding-block:1px}
+ #works .vw-stage .vw-pins button{font-size:10px;min-height:32px;padding:6px}
+ #works .vw-notice:not(:empty){top:29%}
+ #works .vw-inspect{bottom:64px;font-size:10px;width:calc(100% - 22px)}
+ #works .vw-options{right:50px}
+ #works .vw-foot{margin-bottom:3px}
+ #works .vw-foot span{font-size:10px}
+ #works .vw-view{margin-bottom:13px}
+ #works .vw-facts strong{font-size:17px}
+ #works .vw-list button{padding:12px 4px}
+}
+@media(max-height:480px) and (min-width:568px){
+ #works{grid-template-columns:minmax(0,1fr) 39%}
+ #works .vw-stage .vw-tools{right:6px;top:48%;padding:2px}
+ #works .vw-tools button{width:31px;min-height:31px}
+ #works .vw-caption{left:8px;top:50px}
+ #works .vw-stage .vw-switch{top:6px;left:6px;padding:2px}
+ #works .vw-switch button{font-size:11px}
+ #works .vw-credit{right:7px;bottom:1px}
+ #works .vw-credit span{max-width:none;font-size:9px}
+ #works .vw-layer{left:8px;bottom:21px;padding:2px}
+ #works .vw-layer button{min-height:32px}
+ #works .vw-info{padding:12px}
+ #works .vw-heading h2{font-size:23px}
+ #works .vw-facts{display:flex;gap:13px;flex-wrap:wrap}
+ #works .vw-nav button{padding:6px;font-size:10px}
+ #works .vw-view button{font-size:12px}
+ #works .vw-inspect{bottom:68px;width:95%;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#works *{transition:none!important}}
+
+button.vw-here{display:flex;align-items:center;justify-content:center;width:100%;border-radius:10px;padding:12px;border:1px solid #73bda9;color:#06443e;background:#d9fae1;cursor:pointer;font-size:14px;font-weight:650;margin:9px 0 12px}
+#rP .vw-here:hover{background:#abebc6}
+#works .vw-search{margin:12px 0}
+#works .vw-search input{font-size:16px;color:#153937;width:100%;min-height:44px;padding:9px 11px;border:1px solid #b2c7bd;background:white}
+#works .vw-results{margin:6px 0;border-radius:10px;padding:5px 10px;background:#e4f3eb;font-size:13px}
+#works .vw-place{width:100%;text-align:left;justify-content:space-between;border-radius:0;border-bottom:1px solid #d8e1d8;padding:10px 1px}
+#works .vw-place span{color:#375a57;font-size:11px;font-weight:500;text-align:right}
+#works .vw-sample{border-left:5px solid #659884;background:#ebefe8;border-radius:7px;margin:12px 0;padding:12px 14px}
+#works .vw-sample strong{display:block;margin:3px 0;font-size:19px;line-height:1.18;letter-spacing:-.45px}
+#works .vw-sample p{font-size:12px;margin:3px 0 0}
+#works .vw-coverage{font-weight:620;font-size:12px;color:#086354}
+#works .vw-credit span a,#works .vw-inspect a{color:inherit;pointer-events:auto;text-underline-offset:2px}
+#works .vw-inspect span{max-width:215px;font-weight:550;font-size:12px;white-space:normal;line-height:1.3}
+#works .vw-inspect [data-do=zoom-here]{background:#bef1d2;color:#092a30;white-space:nowrap}
+#works .vw-inspect [data-do=point]{background:#33565b;color:white;white-space:nowrap}
+#works .vw-inspect a{color:#dffcb2;font-size:13px;display:inline-block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;max-width:100%}
+#works .vw-pins button.vw-here{width:auto;max-width:160px;text-overflow:ellipsis;display:block;overflow:hidden;background:#dbffc5;color:#0d3238;margin:0;border-radius:14px}
+#works .vw-pins i.vw-here{background:#dcffc4;border:none;padding:0;margin:0;width:auto;display:block}
+@media(max-width:1000px){
+ #works .vw-inspect{width:min(450px,96%);padding:5px 8px;gap:4px}
+ #works .vw-inspect span{font-size:11px;max-width:40%}
+ #works .vw-inspect button{padding:7px 8px;min-height:34px;font-size:11px}
+}
+@media(max-width:560px), (max-height:480px) and (max-width:750px){
+ #works .vw-inspect{display:grid;grid-template-columns:1fr 1fr 32px;bottom:65px;gap:4px 9px}
+ #works .vw-inspect span{grid-column:1/3;max-width:100%}
+ #works .vw-inspect span br{display:none}
+ #works .vw-inspect span a{vertical-align:bottom;margin-right:6px;max-width:100%}
+ #works .vw-inspect [data-do=clear]{grid-column:3;grid-row:1/3}
+ #works .vw-inspect [data-do=zoom-here]{grid-row:2;grid-column:1}
+ #works .vw-inspect [data-do=point]{grid-row:2;grid-column:2}
+}
+
+/* A local height inventory describes the loaded window, never a survey. */
+#works .vw-info .vw-coverage[data-status="ready"]{font-size:12px;color:#425957;line-height:1.5;font-variant-numeric:tabular-nums;margin:13px 0}
+#works .vw-coverage strong{display:block;font-size:13px;color:#063d38}
+#works .vw-coverage i{display:flex;height:5px;overflow:hidden;border-radius:2px;margin:8px 0 6px;background:#dadbd4;gap:1px}
+#works .vw-coverage i span:first-child{background:#165149}
+#works .vw-coverage i span:nth-child(2){background:#22a991}
+#works .vw-coverage i span:nth-child(3){background:#c8c5b4}
+
+/* Guided reviews. Switch scenes on the existing canvas, with a clear visual
+   distinction between a geographical place and an unlocated design study. */
+#works .vg-links{display:grid;gap:8px;margin:15px 0}
+#works .vg-links button{border:1px solid #cedfd4;padding:13px 14px;gap:13px;border-radius:14px;text-align:left;background:#eaf2e8}
+#works .vg-links button[data-tour=bay]{color:#f4fff7;background:linear-gradient(125deg,#063739,#0c6559);border-color:#09544a}
+#works .vg-links button:hover{box-shadow:inset 0 0 0 2px #65b8a1}
+#works .vg-links svg{width:23px;height:23px;flex:none}
+#works .vg-links span{flex:1;font-size:16px;letter-spacing:-.38px}
+#works .vg-links em{font-style:normal;font-size:12px;font-weight:450;opacity:.92;letter-spacing:0;display:block;margin-top:4px}
+#works.vg-tour .vw-info,#works.vg-model :is(.vw-pins,.vw-layer,.vw-credit,.vw-caption,.vw-options,.vw-inspect,[data-do=district]),
+#works.vg-model .vw-tools button:not([data-do=plus],[data-do=minus]){display:none}
+body.vg-model .maptools:after{content:"Concept model · Drag to orbit · Scroll to zoom"}
+#works .vw-stage.vw-studio{background:radial-gradient(ellipse at 48% 42%,#285359,#103339 54%,#061d27 100%)}
+#works .vw-studio:after{background:linear-gradient(transparent 72%,#06152370)}
+#works .vw-studio:before{position:absolute;content:"";inset:10%;background:radial-gradient(closest-side,#00181ec9,transparent);transform:translateY(19%) scale(1,.53)}
+#works .vw-studio canvas{animation:vg-open .62s cubic-bezier(.19,.8,.22,1)}
+@keyframes vg-open{from{transform:translateY(2%) scale(.94);opacity:.15}to{transform:none;opacity:1}}
+#works .vg-stamp{position:absolute;left:22px;right:20px;bottom:20px;display:flex;align-items:flex-end;justify-content:space-between;pointer-events:none;color:#b9d8cd;font-size:13px;z-index:2}
+#works .vg-stamp b{display:block;color:#f9ffff;font-size:clamp(19px,2vw,30px);letter-spacing:-.7px;font-weight:570}
+#works .vg-stamp button{border:1px solid #a9d4cc75;background:#05272e;pointer-events:auto}
+#works .vg-panel{padding:21px 21px 36px;overflow:auto;min-width:0;min-height:0;scrollbar-width:thin;overscroll-behavior:contain;touch-action:pan-y;background:#fafbf6}
+#works .vg-panel p{font-size:13px;line-height:1.47;letter-spacing:0;color:#435b59;font-weight:430;margin:10px 0}
+#works .vg-title{display:flex;align-items:center;justify-content:space-between}
+#works .vg-title small{letter-spacing:1.5px;font-size:11px}
+#works .vg-title button{padding:5px 8px;min-height:32px}
+#works .vg-panel h2{font-size:clamp(26px,2.25vw,34px);letter-spacing:-1.35px;margin:4px 0;line-height:1.18}
+#works .vg-caveat{font-size:13px;font-weight:540;color:#885026}
+#works .vg-mode,#works .vg-controls{display:flex;gap:5px;margin-top:15px}
+#works .vg-mode{border-radius:13px;background:#e6ece6;padding:4px}
+#works .vg-mode button{flex:1;min-width:0;font-size:12px;padding:6px 2px;gap:6px}
+#works .vg-mode button[aria-pressed=true]{color:#0b5149;background:white;box-shadow:0 1px 6px #0e47331c}
+#works .vg-mode svg{width:17px}
+#works .vg-controls{margin-top:9px;gap:7px}
+#works .vg-controls button{border:1px solid #d1ded4;min-width:44px;min-height:43px}
+#works .vg-controls button[data-guide=toggle]{flex:1;background:#0c564c;border-color:transparent;color:#f3fff9}
+#works .vg-controls button[data-guide=toggle]:hover{background:#137063}
+#works .vg-progress{height:3px;border-radius:2px;background:#d8e5dc;margin:14px 0;overflow:hidden}
+#works .vg-progress i{display:block;height:100%;background:#209079;transform-origin:left}
+#works .vg-question{background:#e6f1e7;border-radius:16px;padding:16px 17px}
+#works .vg-question small{font-size:10px;margin:0 0 7px}
+#works .vg-question h3{font-size:18px;line-height:1.28;letter-spacing:-.4px}
+#works .vg-question>div{display:flex;gap:8px;margin-top:13px}
+#works .vg-question button{font-size:12px;padding:9px;color:#12483d;flex:1}
+#works .vg-question [data-guide=brief]{background:white;box-shadow:0 2px 3px #0b423113}
+#works .vg-question button:hover{background:#d0e2d5}
+#works .vg-panel .vg-limits{font-size:11px;text-align:center;margin:9px 0 1px}
+#works .vg-panel [data-guide=sources]{color:var(--teal);width:100%;justify-content:center}
+#works .vg-panel .vg-detail{border-top:1px solid #dce4da;padding-top:14px}
+#works .vg-detail b{display:block;font-size:14px;color:#123a39;margin-bottom:4px}
+#works .vg-list{display:grid;gap:3px}
+#works .vg-list button{justify-content:flex-start;gap:10px;padding:9px 8px;font-size:13px;min-height:43px;text-align:left}
+#works .vg-list button[aria-pressed=true]{background:#0e3a3e;color:white}
+#works .vg-list i{font:11px ui-monospace,monospace;opacity:.8}
+#works .vg-list em{margin-left:auto;font-size:11px;font-weight:460;font-style:normal;text-align:right}
+#works .vg-other{width:100%;background:#e6eee6}
+@media(max-width:1070px),(max-height:750px){
+ #works .vg-panel{padding:12px 15px 34px}
+ #works .vg-title small{font-size:10px}
+ #works .vg-panel h2{font-size:26px;margin:0 0 2px}
+ #works .vg-caveat{font-size:12px}
+ #works .vg-mode{margin-top:10px}
+ #works .vg-controls{margin-top:6px}
+ #works .vg-progress{margin:9px 0}
+ #works .vg-mode button{min-height:36px}
+ #works .vg-question{padding:12px 14px}
+ #works .vg-question h3{font-size:16px}
+ #works .vg-question>div{margin-top:9px}
+ #works .vg-panel .vg-limits{font-size:10.5px}
+ #works .vg-stamp{bottom:12px;left:13px;right:13px;font-size:12px}
+ #works .vg-stamp b{font-size:18px}
+}
+@media(max-width:760px) and (min-height:481px),(max-width:567px){
+ #works.vg-tour{grid-template-rows:clamp(245px,48%,600px) minmax(0,1fr)}
+ #works .vg-panel{padding:8px 15px calc(30px + env(safe-area-inset-bottom))}
+ #works.vg-tour .vw-tools [data-do=orbit],#works.vg-tour .vw-tools [data-do=pan]{display:none}
+ #works .vg-panel h2{font-size:25px}
+ #works .vg-mode button{font-size:13px}
+ #works .vg-stamp{bottom:10px;font-size:11px}
+ #works .vg-stamp b{font-size:17px}
+ #works .vg-panel .vg-detail{margin-top:4px}
+ #works .vg-list button{min-height:45px}
+}
+@media(max-height:480px) and (min-width:568px),(max-width:350px){
+ #works .vg-panel{padding:7px 10px 22px}
+ #works .vg-panel h2{font-size:22px}
+ #works .vg-caveat{font-size:11px}
+ #works .vg-mode button{font-size:11px;gap:4px}
+ #works .vg-mode svg{width:14px}
+ #works .vg-question h3{font-size:15px}
+ #works .vg-question button{padding:6px 3px}
+ #works .vg-question{padding:10px}
+ #works .vg-list button{font-size:12px;gap:5px}
+ #works .vg-panel .vg-limits{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#works .vw-studio canvas{animation:none}}
+
+#works .vw-notice:empty{position:absolute;pointer-events:none}
+#works .vg-stamp{gap:8px;align-items:center}
+#works .vg-stamp span{margin-right:auto}
+#works .vg-stamp [data-guide=detail]{color:#edfff8;gap:7px;padding-inline:14px}
+#works .vg-stamp [data-guide=detail]:hover{background:#20515a}
+#works .vw-stage.vw-studio .vw-tools{right:20px;top:19px;transform:none;flex-direction:row}
+#works.vg-tour .vw-stage .vw-switch button[data-do=x]:focus-visible{outline-offset:-2px}
+@media(max-width:1070px){
+ #works .vw-stage.vw-studio .vw-tools{top:12px;right:14px;padding:3px}
+ #works .vg-stamp [data-guide=detail]{font-size:12px;padding:8px}
+ #works .vg-stamp [data-guide=detail] svg{width:15px}
+}
+@media(max-width:760px) and (min-height:481px),(max-width:567px){
+ #works .vw-stage.vw-studio .vw-tools{top:calc(8px + env(safe-area-inset-top));right:8px}
+ #works .vw-studio .vw-tools button{min-height:31px}
+}
+@media(max-height:480px) and (min-width:568px){
+ #works .vw-stage.vw-studio .vw-tools{top:6px;right:7px}
+ #works .vw-studio .vw-tools button{min-height:31px}
+}
+@media(max-width:366px) {
+ #works .vg-stamp{gap:5px;left:9px;right:8px}
+ #works .vg-stamp b{font-size:15px}
+ #works .vg-stamp span{font-size:10px}
+ #works .vg-stamp button{padding:7px}
+ #works .vg-stamp [data-guide=detail] svg{display:none}
+ #works .vw-stage.vw-studio .vw-switch button{padding-inline:6px}
+}
+#works .vw-studio:after{background:linear-gradient(transparent 74%,#06152326 82%,#031922de 100%)}
+#works .vg-stamp span{color:#daeee7;text-shadow:0 1px 5px #001923}
+#works .vg-stamp button{background:#072830f2}
+#works .vg-stamp button[aria-pressed=true]{color:#073830;background:#baf3d3}
+#works .vg-stamp button:focus-visible{outline-offset:2px}
+#bayOverview .workspace-button{margin:4px 4px 4px 0}
 </style>
 </head>
 <body class="loading">
@@ -1388,9 +1774,10 @@
     <button class="workspace-button" id="navNotices" onclick="openTracker()" title="Notification tracker"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 0 1 14 0c0 4 2 4 2 7H3c0-3 2-3 2-7ZM10 20q2 2 4 0"/></svg>Notices</button>
     <button class="workspace-button" id="briefButton" onclick="toggleBrief()" aria-controls="briefPanel" aria-expanded="false"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v13"/></svg>Briefing</button>
     <button class="workspace-button" id="savedNav" title="Saved readings" aria-label="Saved readings" onclick="openReviewWorkspace('saved')"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4q0-1 1-1h12q1 0 1 1v17l-7-5-7 5Z"/></svg><span hidden id="savedCount"></span></button>
-    <button class="workspace-button primary" onclick="openReport()" aria-label="Prepare review brief" title="Prepare review brief"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H5V3zM14 3v6h5M9 13h6M9 17h4"/></svg><span class="report-top-label">Review brief</span></button>
+    <button class="workspace-button primary" data-map-brief onclick="openReport()" aria-label="Prepare review brief" title="Prepare review brief"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H5V3zM14 3v6h5M9 13h6M9 17h4"/></svg><span class="report-top-label">Review brief</span></button>
   </nav>
   <details class="deskMore" id="deskMore"><summary aria-label="More map tools">···</summary><div>
+    <button onclick="toggleProjectLabels(this)" aria-pressed="true">Hide project markers</button>
     <button id="pfMenuEntry" onclick="openPreflight()">Permit Preflight · preview</button>
     <button onclick="toggleUse(true)">2025 archive · search by use</button>
     <button id="terrBtn" aria-pressed="false" onclick="toggleTerr()">Shaded relief</button>
@@ -1427,24 +1814,46 @@
     <input id="satMix" aria-label="Satellite opacity" type="range" min="0" max="100" value="0" oninput="setMix(this.value/100)">
     <b id="satPct">0%</b>
   </div>
+  <button id="vw-open" onclick="toggleWorks()" title="Explore this location in three dimensions" aria-pressed="false">3D map</button>
 </nav>
 </header>
 
 <div class="stage" id="stage">
   <canvas id="cv" role="img" aria-label="Interactive VMR plan map. Search for a place to read its zoning in text."></canvas>
+  <div id="vw-marks" aria-label="Project references" lang="en"></div>
+  <section id="works" aria-label="Vizag project map" hidden lang="en"></section>
   <div id="satLabel" hidden>Regional imagery · dates vary</div>
   <aside class="briefpanel" id="briefPanel" aria-label="Regional briefing" lang="en">
     <div class="brief-head"><span class="eyebrow">Regional briefing</span><button onclick="toggleBrief(false)" aria-label="Close regional briefing">×</button></div>
     <div class="brief-scroll">
       <div class="brief-stamp">VMR Master Plan 2041 · Independent reader</div>
-      <h1>Explore Vizag’s<br>master plan</h1>
+      <h1>Explore Vizag’s <br>master plan</h1>
       <p>Find a place, check the source and take a question to the planning desk.</p>
-      <button class="bay-feature" data-start-bay disabled onclick="visitRecord('bay')">
-        <span class="eyebrow">Guided map · Coast</span>
-        <strong>Bay Tech City</strong>
-        <span>Explore place references from the reports. Boundary unverified.</span>
-        <b>Start in Madhurawada <i>→</i></b>
-      </button>
+      <div class="brief-guides">
+        <button class="brief-guide vw-call" onclick="openWorks()">
+          <span class="guide-copy"><strong>Explore in 3D <i aria-hidden="true">↗</i></strong>
+            <small>Explore the map, models<br>and guided tours.</small></span>
+          <span class="guide-art" aria-hidden="true">
+            <svg viewBox="0 0 128 100" preserveAspectRatio="xMaxYMax meet" fill="none">
+              <circle cx="89" cy="31" r="17" fill="#ffcf88"/>
+              <path d="M0 62L29 54L51 58L96 43L128 54V100H0Z" fill="#237f72"/>
+              <path d="M0 69L54 64L128 69V100H0Z" fill="#67ae97"/>
+              <path d="M12 77H43M84 85H126M65 90H98M106 78H126" stroke="#b2edd4" opacity=".7"/>
+              <path d="M40 95V28H46V95M94 82V16H100V82" fill="#123e43"/>
+              <path d="M1 87L43 29Q70 58 97 17Q113 35 130 35M43 29V70M97 17V47" stroke="#c4e9ce" stroke-width="1.6"/>
+              <path d="M14 70V83M24 56V80M34 42V75M55 39V65M66 41V60M77 38V56M88 30V51M108 27V44M119 33V40" stroke="#b1e3cf" stroke-width="1"/>
+              <path d="M0 87L128 31V43L0 99Z" fill="#0a3240"/>
+              <path d="M0 87L128 31" stroke="#e0fbcb" stroke-width="3.5"/>
+              <path d="M0 99L128 43" stroke="#168477" stroke-width="2"/>
+            </svg>
+          </span>
+        </button>
+        <button class="brief-guide bay-feature" onclick="openWorks('bay')">
+          <span class="guide-copy"><strong>Bay Tech City <i aria-hidden="true">↗</i></strong>
+            <small>Take the 3D tour.<br>Boundary unverified.</small></span>
+          <span class="guide-art" aria-hidden="true"></span>
+        </button>
+      </div>
       <div class="brief-steps">
         <button class="brief-step" onclick="openTracker()"><span>01</span><div><b>Notification tracker</b><small>Orders, drafts and reporting</small></div><i>↗</i></button>
         <button class="brief-step" onclick="briefCompare()"><span>02</span><div><b>Compare plan years</b><small>2021 draft and 2026 revision</small></div><i>↗</i></button>
@@ -1714,11 +2123,12 @@
     <div class="mver">
       <button id="mvD" onclick="setVersion('draft')" data-i18n="Draft 2021">Draft 2021</button>
       <button id="mvF" onclick="setVersion('final')" data-i18n="Final 2026">Final 2026</button>
-      <button id="mvC" onclick="toggleCmp()" data-i18n="Compare">Compare</button><button class="mbrief" onclick="toggleBrief(true)">Briefing ↗</button>
+      <button id="mvC" onclick="toggleCmp()" data-i18n="Compare">Compare</button><button id="vw-mobile" onclick="toggleWorks()" aria-label="Explore this location in 3D">3D</button><button class="mbrief" onclick="toggleBrief(true)">Briefing ↗</button>
     </div>
 
     <div class="mmenu" id="mmenu">
       <button data-start-bay onclick="visitRecord('bay')">Bay Tech City</button>
+      <button onclick="toggleProjectLabels(this)" aria-pressed="true">Hide project markers</button>
       <button onclick="mMenu(0);openTracker()">Notification tracker</button>
       <button onclick="mMenu(0);toggleDrawer();checkAppUpdate(true)">Check for app updates</button>
       <button onclick="mMenu(0);toggleTanks()">Site checks</button>
@@ -1785,9 +2195,12 @@
     </div>
   </div>
 
-  <div class="boot" id="boot" role="status"><div>Loading the published sheet
+  <div class="boot" id="boot"><div>
+    <div class="boot-brand"><img alt="" src="app-icon-192-v2.png"> VMR Plan Reader</div>
+    <span id="bootStep" role="status">Loading the published sheet</span>
     <div class="bar"><i id="bar"></i></div>
-    <p id="bootHint">Loading map images. This can take a moment on a slow connection.</p>
+    <span id="bootBytes"></span>
+    <p id="bootHint">The map opens as soon as both images are ready.</p>
     <button class="workspace-button" style="margin-top:14px" onclick="retrySheet()">Retry map</button>
   </div></div>
 </div>
@@ -1837,13 +2250,14 @@
   <div class="track-foot"><span id="trackHint"></span><button onclick="exportRecords()">Export all + notes ↓</button></div>
 </dialog>
 <dialog id="bayOverview" aria-labelledby="bayTitle">
-  <div class="overview-map" id="bayMap"><img src="basemap.jpg" alt="Regional satellite mosaic with four place references" decoding="async"><span>Satellite mosaic · North up</span></div>
+  <div class="overview-map" id="bayMap"><img loading="lazy" fetchpriority="low" src="basemap.jpg" alt="Regional satellite mosaic with four place references" decoding="async"><span>Satellite mosaic · North up</span></div>
   <div class="overview-info">
     <div class="ctx-top"><span class="eyebrow">Coastal place guide</span><button class="review-close" aria-label="Close overview" onclick="document.getElementById('bayOverview').close()">×</button></div>
     <h2 id="bayTitle">Bay Tech City</h2>
     <p>These are place names mentioned in reporting. The project boundary remains unverified. Pick a place to inspect the published plan.</p>
     <div id="bayStops"></div>
     <p class="overview-note">OpenStreetMap place references · ±200 m plan placement · 43% median area error</p>
+    <button class="workspace-button primary" onclick="document.getElementById('bayOverview').close();openWorks('bay')">Take the 3D tour ↗</button>
     <button class="workspace-button" onclick="document.getElementById('bayOverview').close();openTracker('Bay Tech City')">Read the sources ↗</button>
   </div>
 </dialog>
@@ -1885,6 +2299,7 @@ var VERSIONS = {"draft": {"label": "Draft 2021", "plan": "plan.jpg", "zones": "z
    anything and you had to know to switch. The draft stays one tap away, which
    is what it is for. */
 var VER = "final";
+if(location.hash.startsWith("#works=")&&new URLSearchParams(location.hash.slice(1)).get("v")==="draft")VER="draft";
 if(location.hash.indexOf("#read=")===0){var initialVersion=new URLSearchParams(location.hash.slice(6)).get("v");if(initialVersion==="draft")VER="draft";}
 var V0 = VERSIONS[VER];
 var LOOKUP = V0.lookup;
@@ -2151,7 +2566,11 @@ var IDGEO = null;   /* identify raster transform, separate from the tile pyramid
 var BASEMAP = {"w": 82.15, "s": 17.08, "e": 83.98, "n": 18.62};
 var sat=new Image(), satReady=false, satMix=0, satAff=null;
 sat.onload=function(){ satReady=true; buildSatAffine(); draw(); };
-sat.src="basemap.jpg";
+// Keep the basemap off the critical path of ordinary 2D visits.
+function loadMosaic(){
+  if(!sat.src)sat.src="basemap.jpg";
+}
+if(location.hash.startsWith("#works="))loadMosaic();
 
 /* The plan sheet is rotated 34.4 degrees off north; the satellite mosaic is a
    plain lat/lon grid. Both are affine in lon/lat, so their composition is a
@@ -2351,14 +2770,30 @@ var idc=document.createElement("canvas"), idx=idc.getContext("2d",{willReadFrequ
 var ID_SCALE=0.25;
 
 var imageFailures=new Set();
-async function loadImg(im,src,onp){
+// A weak link may take minutes to transfer the sheet. Progress extends the
+// inactivity timer. A second limit bounds trickle transfers and decoding.
+async function readMapBlob(response,touch,onp){
+  if(!response.body?.getReader)return response.blob();
+  const stream=response.body.getReader(),parts=[];
+  const total=Number(response.headers.get("Content-Length"));
+  let bytes=0;
+  while(true){
+    const {done,value}=await stream.read();
+    if(done)break;
+    touch();parts.push(value);bytes+=value.byteLength;
+    onp(total>0?Math.min(.98,bytes/total):0,bytes,total);
+  }
+  return new Blob(parts,{type:response.headers.get("Content-Type")||""});
+}
+async function loadImg(im,src,onp=()=>{}){
   for(let attempt=0;attempt<2;attempt++){
     const controller=new AbortController();
-    let objectURL=null,timer=0,expired=false;
+    let objectURL=null,timer,limit,expired=false,touch;
+    onp(0);
     const deadline=new Promise(function(_,reject){
-      timer=setTimeout(function(){
-        expired=true;controller.abort();reject(new Error("Map image timed out"));
-      },25000);
+      const stop=()=>{expired=true;controller.abort();reject(new Error("Map image timed out"))};
+      touch=()=>{if(!expired){clearTimeout(timer);timer=setTimeout(stop,16000)}};
+      touch();limit=setTimeout(stop,150000);
     });
     try{
       const url=new URL(src,location.href);
@@ -2367,13 +2802,20 @@ async function loadImg(im,src,onp){
       const work=(async function(){
         const response=await fetch(url.href,{signal:controller.signal,cache:fresh?"reload":"default"});
         if(!response.ok)throw new Error("Map image request failed");
-        const blob=await response.blob();
+        const blob=await readMapBlob(response,touch,onp);
         if(expired)throw new Error("Map image timed out");
         if(!blob.size)throw new Error("Map image was empty");
         objectURL=URL.createObjectURL(blob);
         im.src=objectURL;
         await im.decode();
         if(expired||!im.naturalWidth)throw new Error("Map image could not be decoded");
+        // On a first visit the worker may only start after these transfers.
+        if(!navigator.serviceWorker?.controller&&window.isSecureContext){
+          try{
+            caches.open("vmr-assets-202e9dc4e0").then(c=>
+              c.put(new URL(src,location.href),new Response(blob))).catch(()=>{});
+          }catch{} // Storage may be disabled. The decoded sheet still works.
+        }
       })();
       await Promise.race([work,deadline]);
       imageFailures.delete(src);onp(1);return;
@@ -2381,7 +2823,7 @@ async function loadImg(im,src,onp){
       imageFailures.add(src);
       if(attempt===1)throw error;
     }finally{
-      expired=true;clearTimeout(timer);controller.abort();
+      expired=true;clearTimeout(timer);clearTimeout(limit);controller.abort();
       if(objectURL)URL.revokeObjectURL(objectURL);
     }
   }
@@ -2392,16 +2834,32 @@ function retrySheet(){
   location.replace(url.href);
 }
 
-var bar=document.getElementById("bar"), p1=0,p2=0;
+var bar=document.getElementById("bar");
+const bootBytes=document.getElementById("bootBytes"),bootStep=document.getElementById("bootStep");
+const tourEntry=location.hash.startsWith("#works=");
+if(tourEntry)bootStep.textContent="Preparing the sheet for 3D";
+const sheetProgress=[{},{}];
 var bootHintTimer=setTimeout(function(){
   const hint=document.getElementById("bootHint");
-  if(hint)hint.textContent="Still waiting for map images. Retrying stalled requests automatically.";
+  if(hint)hint.textContent="Large map images can take a moment. Stalled downloads retry automatically.";
 },15000);
-function prog(){bar.style.width=(100*(p1*0.63+p2*0.37)).toFixed(0)+"%"}
-
+function prog(i){
+  return (fraction,bytes,total)=>{
+    const part=sheetProgress[i];
+    if(fraction!==1)Object.assign(part,{bytes:bytes||0,total:total||0});
+    part.done=fraction===1;
+    const received=sheetProgress.reduce((a,v)=>a+(v.bytes||0),0);
+    const known=sheetProgress.every(v=>v.total>0);
+    const all=sheetProgress.every(v=>v.done);
+    const size=known?sheetProgress[0].total+sheetProgress[1].total:0;
+    const show=n=>(n/1000000).toFixed(1);
+    bar.style.width=(all?100:size?Math.min(99,100*received/size):sheetProgress.filter(v=>v.done).length*50)+"%";
+    bootBytes.textContent=all?"Opening map…":received?show(received)+(known?" of "+show(size):"")+" MB downloaded":"Connecting…";
+  };
+}
 Promise.all([
-  loadImg(plan,V0.plan,function(v){p1=v;prog()}),
-  loadImg(zone,V0.zones,function(v){p2=v;prog()})
+  loadImg(plan,V0.plan,prog(0)),
+  loadImg(zone,V0.zones,prog(1))
 ]).then(function(){
   clearTimeout(bootHintTimer);
   IW=plan.naturalWidth; IH=plan.naturalHeight;
@@ -2413,7 +2871,7 @@ Promise.all([
   idx.drawImage(zone,0,0,idc.width,idc.height);
   measureContent();
   buildRasterAffines();
-  ready=1; resize(); reset(true);
+  ready=1; resize(); reset(true); loadMosaic();
   document.getElementById("boot").classList.add("off");
   document.getElementById("boot").setAttribute("aria-hidden","true");
   setTimeout(function(){document.body.classList.remove("loading")},40);
@@ -2423,7 +2881,18 @@ Promise.all([
   syncVersionUI();
   applyLang();
   if(MOBILE) mBoot();
-  loadTiles(VERSIONS[VER]); loadOther();
+  loadTiles(VERSIONS[VER]);
+  // The draft comparison image has no role in the 3D scenes. Fetch it
+  // after the first render or immediately on returning to the reader.
+  if(tourEntry){
+    const first=sheetRequest;
+    const resume=()=>{
+      clearTimeout(timer);window.removeEventListener("vmr-plan-visible",resume);
+      if(first===sheetRequest)loadOther();
+    };
+    const timer=setTimeout(resume,15000);
+    window.addEventListener("vmr-plan-visible",resume,{once:true});
+  }else loadOther();
   // The reading is restored after the tile transform is available.
 }).catch(function(){
   clearTimeout(bootHintTimer);
@@ -2624,7 +3093,7 @@ function tick(){
 }
 
 function draw(){
-  if(!ready)return;
+  if(!ready||document.body.classList.contains("vw-on"))return;
   var w=cv.width,h=cv.height;
   ctx.fillStyle="#0a1018"; ctx.fillRect(0,0,w,h);
   ctx.imageSmoothingEnabled = view.s < 1.4;
@@ -2821,6 +3290,7 @@ function draw(){
                  w-14*dpr, h-(MOBILE?18:14)*dpr);
     ctx.restore();
   }
+  window.vmrMarks?.();
   drawPlanningWindow(x,y,w,h);
   drawFocusReticle(x,y,w,h);
   drawMark(x,y,w,h);
@@ -3018,7 +3488,7 @@ function loadOther(){
       identifyAt(q[0],q[1],LAST.title);
     }
   };
-  im.src=V.zones;
+  im.fetchPriority="low";im.src=V.zones;
 }
 function zoneAtLL(o, lon, lat){
   if(!o.ctx) return null;
@@ -3145,7 +3615,7 @@ function pickZone(i){
    on a timer means it never fires against the previous sheet. */
 var RELOC=null, PENDVIEW=null, sheetRequest=0;
 function finishSheet(){
-  mapLoaded=true;refreshStops();doReloc();restoreReading();
+  mapLoaded=true;refreshStops();doReloc();restoreReading();window.vmrReady?.();
   if(document.activeElement===searchBox)findPlace();
   if(document.activeElement===document.getElementById("mq"))mFind();
 }
@@ -3159,7 +3629,19 @@ function doReloc(){
 function loadTiles(V){
   const request=sheetRequest;
   if(!V.tiles){ TILES=null; PENDVIEW=null; finishSheet(); return }
-  fetch(V.tiles+"/meta.json").then(function(r){return r.json()}).then(function(m){
+  // The full-resolution pyramid is optional. Even if its metadata stalls,
+  // finishSheet must still dispatch pending 3D routes on the display raster.
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000);
+  fetch(V.tiles+"/meta.json",{signal:controller.signal}).then(async function(r){
+    if(!r.ok)throw Error("Tile index unavailable");
+    const m=await r.json();
+    if(![m.width,m.height,m.tile].every(n=>Number.isInteger(n)&&n>0)||
+       !Number.isFinite(m.scale_m_per_px)||m.scale_m_per_px<=0||
+       !Array.isArray(m.levels)||!m.levels.length||m.maxLevel!==m.levels.length-1||
+       !m.levels.every(l=>l&&Number.isInteger(l.cols)&&l.cols>0&&Number.isInteger(l.rows)&&l.rows>0))
+      throw Error("Invalid tile index");
+    return m;
+  }).finally(()=>clearTimeout(timer)).then(function(m){
     if(request!==sheetRequest)return;
     m.base=V.tiles; TILES=m;
     /* The tile pyramid renders at full source resolution, so IW/IH and the
@@ -3234,13 +3716,13 @@ function setVersion(v,reading){
     if(!keep&&MOBILE) mEmpty();
     loadTiles(V); loadOther();
   }
-  np_.onerror=nz.onerror=function(){
+  function failedSheet(){
     if(request!==sheetRequest)return;
     announce("Sheet unavailable. Retry or switch back to the other sheet.");
     document.getElementById("sheetRetry").hidden=false;
   };
   document.getElementById("sheetRetry").hidden=true;
-  np_.onload=done; nz.onload=done; np_.src=V.plan; nz.src=V.zones;
+  loadImg(np_,V.plan).then(done,failedSheet);loadImg(nz,V.zones).then(done,failedSheet);
   syncVersionUI();
   syncCmpUI();
 }
@@ -3469,7 +3951,7 @@ function closeRead(){
   document.getElementById("read").classList.remove("on");
   document.body.classList.remove("reading");
   document.getElementById("zpanel").style.maxHeight="";   /* give the room back */
-  LAST=null;satThumbnail();
+  LAST=null;satThumbnail();window.vmrMarks?.();
   if(!REVIEW_RESTORE&&location.hash.startsWith("#read="))history.replaceState(null,"",location.pathname+location.search);
   if(MOBILE && document.getElementById("msbody")){ mEmpty(); mSnap(0) }
 }
@@ -3582,7 +4064,7 @@ function findPlace(){
     if(n.indexOf(q)===0) starts.push(PLACES[i]);
     else if(n.indexOf(q)>0) has.push(PLACES[i]);
   }
-  fhits=starts.concat(has).slice(0,14); fsel=0;
+  fhits=vizagMatches(q).concat(starts,has).slice(0,14); fsel=0;
   if("bay tech city".startsWith(q)||q==="btc")fhits.unshift({bay:true,n:"Bay Tech City",t:"Guided map"});
   showResults(box);
 }
@@ -3638,6 +4120,9 @@ function satThumbnail(){
 sat.addEventListener("load",satThumbnail);
 function goPlace(i){
   var p=fhits[i]; if(!p) return;
+  if(p.work){clearFind();openWorks(p.work);return}
+  if(!p.bay&&window.go3DPlace?.(p)){clearFind();document.getElementById('q').blur();return}
+  window.exitProjectMap?.();
   if(p.bay){document.getElementById('q').blur();visitRecord('bay');return}
   toggleBrief(false);
   var r=stage.getBoundingClientRect(), q=ll2px(p.lo,p.la);
@@ -4066,7 +4551,7 @@ function immOpen(){
 });
 
 function onUI(e){ return !!(e.target && e.target.closest &&
-  e.target.closest(".boot,.zpanel,.read,.drawer,.chg,.zoombox,.hint,.mshell,.mpane,.immx,.immread,.measbar,.briefpanel")) }
+  e.target.closest("#works,#vw-marks,.boot,.zpanel,.read,.drawer,.chg,.zoombox,.hint,.mshell,.mpane,.immx,.immread,.measbar,.briefpanel")) }
 
 stage.addEventListener("wheel",function(e){ if(onUI(e))return;
   e.preventDefault();
@@ -4151,7 +4636,7 @@ stage.addEventListener("click",function(e){
 });
 
 addEventListener("keydown",function(e){
-  if(document.querySelector("dialog[open]")||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||!document.getElementById("reportShell").hidden)return;
+  if(document.body.classList.contains("vw-on")||document.querySelector("dialog[open]")||e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||!document.getElementById("reportShell").hidden)return;
   if(e.target.closest("input,textarea,select,[contenteditable=true]"))return;
   if(e.key==="Escape"&&MOBILE&&document.getElementById("msearchp").classList.contains("on")){mPane("msearchp",0);return}
   if(e.key==="/"&&!immOn()){
@@ -4354,7 +4839,7 @@ function mFind(){
     if(n.indexOf(q)===0) starts.push(PLACES[i]);
     else if(n.indexOf(q)>0) has.push(PLACES[i]);
   }
-  mhits=starts.concat(has).slice(0,40);
+  mhits=vizagMatches(q).concat(starts,has).slice(0,40);
   if("bay tech city".startsWith(q)||q==="btc")mhits.unshift({bay:true,n:"Bay Tech City",t:"Guided map"});
   box.innerHTML=mhits.map(function(pl,i){
     return '<button class="mrow" onclick="mGo('+i+')">'+
@@ -4363,6 +4848,9 @@ function mFind(){
 }
 function mGo(i){
   var pl=mhits[i]; if(!pl) return;
+  if(pl.work){document.getElementById("mq").blur();mPane("msearchp",0);openWorks(pl.work);return}
+  if(!pl.bay&&window.go3DPlace?.(pl)){document.getElementById('mq').blur();mPane('msearchp',0);return}
+  window.exitProjectMap?.();
   if(pl.bay){document.getElementById("mq").blur();mPane("msearchp",0);visitRecord("bay");return}
   mSnap(1);
   mPane("msearchp",0);
@@ -4824,6 +5312,7 @@ function refreshStops(){
 }
 function visitPoint(p,mpp){
   if(!p||!mapLoaded)return;
+  window.exitProjectMap?.();
   toggleBrief(false);mMenu(0);clearFind();
   ["drawer","chg","usep","mleg"].forEach(id=>document.getElementById(id).classList.remove("on"));
   if(meas.on)toggleMeas(false);
@@ -4853,7 +5342,7 @@ function recordContext(res){
   const bay=r.id==="bay",i=r.places.indexOf(res.title);
   return '<section class="context"><div class="ctx-top"><b>'+r.title+'</b>'+(bay?'<button onclick="overview()">Overview</button>':'')+'<button onclick="openTracker(\''+(bay?'Bay Tech City':r.ref.split(" · ")[0])+'\')">'+(bay?'Sources':'Notice')+' ↗</button></div>'+
     '<p>'+(bay?'Place reference only. Project boundary unverified.':r.stage+' · '+r.ref+' · Village reference only.')+'</p>'+
-    (bay?'<div class="stop-row"><button aria-label="Previous Bay Tech City place" onclick="visitRecord(\'bay\','+((i+bayPlaces.length-1)%bayPlaces.length)+')">←</button>'+
+    (bay?'<button class="vw-here" onclick="openWorks(\''+['bay','rush','kapula','bheem'][i]+'\')">Bay Tech City · 3D tour ↗</button><div class="stop-row"><button aria-label="Previous Bay Tech City place" onclick="visitRecord(\'bay\','+((i+bayPlaces.length-1)%bayPlaces.length)+')">←</button>'+
     '<span>'+(i+1)+' / '+bayPlaces.length+'</span><button onclick="visitRecord(\'bay\','+((i+1)%bayPlaces.length)+')">'+placeLabel(bayPlaces[(i+1)%bayPlaces.length])+' →</button></div>':'')+'</section>';
 }
 function reportRecord(res){
@@ -4880,7 +5369,7 @@ function readContent(res){
   const featured=c||g?.id==="COR-148";
   const ground=evidenceHTML(c)+(g?'<div class="rec-ref">'+(g.cls==="Airport corridor band"?"Airport study sample · no official alignment":"Nearby study site")+'</div>'+groundHTML(g):"");
   return recordContext(res)+
-    '<div class="limits">±200 m placement · 43% median area error</div>'+nearHTML(res)+
+    '<div class="limits">±200 m placement · 43% median area error</div>'+vizagNearby(res)+nearHTML(res)+
     (featured?ground:"")+rulesNotice(VER==="final"?sample:"")+
     '<div class="reading-tag"><button onclick="openTracker()">Notification tracker ↗</button><button class="save-reading" onclick="rwSaveCurrent()">'+t(rwHasCurrent()?'Saved ✓':'Save reading +')+'</button></div>'+
     (res.other?'<details class="more-read"'+(cmp?' open':'')+'><summary>Compare sheet readings</summary>'+bothHTML(res)+'</details>':'')+
@@ -5227,10 +5716,11 @@ function readingHash(res){
   return "#read="+p.toString();
 }
 function writeReadingHash(){
-  if(!LAST)return;var h=readingHash(LAST);history.replaceState(null,"",h);REVIEW_RESTORE="";
+  if(!LAST||document.body.classList.contains("vw-on"))return;var h=readingHash(LAST);history.replaceState(null,"",h);REVIEW_RESTORE="";
 }
 function restoreReading(){
   var h=REVIEW_RESTORE;if(!h||!ready)return;
+  if(h.startsWith("#works=")){REVIEW_RESTORE="";return}
   if(h==="#bay"&&awaitingPlaces)return;
   REVIEW_RESTORE="";
   if(h==="#bay"){if(lookupPlace(bayPlaces[0]))visitRecord("bay");else openTracker("bay");return}
@@ -5249,8 +5739,9 @@ function sourceLinks(){
     '<li><a href="tanks_all.json" target="_blank" rel="noopener">Existing water-record dataset</a> · independent observations.</li>'+
     '<li><b>Reader data downloads:</b> <a href="places.json" download="vmr-places.json">settlements</a> · <a href="rules.json" download="vmr-rules.json">2025 archive</a> · <a href="tanks_all.json" download="vmr-water-checks.json">water checks</a>. These are derived working files, not official VMRDA records.</li>';
 }
-function openReport(){
+function openReport(tourQuestion=''){
   if(!mapLoaded){announce("The plan is still loading.");return}
+  if(window.prepare3DReading?.()===false)return;
   vmrAnalyticsEvent("brief");
   REVIEW_RETURN=document.activeElement;
   document.getElementById("deskMore").open=false;
@@ -5293,7 +5784,7 @@ function openReport(){
   paper.classList.toggle("point-brief",!!res);
   briefMode(!!res&&!c&&!label.startsWith("Airport study"));
   var note=document.getElementById("reviewNote");
-  var defaultNote=c?c.question:placeRecord(res)?.question||"";
+  var defaultNote=typeof tourQuestion==="string"&&tourQuestion?tourQuestion:c?c.question:placeRecord(res)?.question||"";
   try{var saved=localStorage.getItem(noteKey());note.value=saved!==null?saved:defaultNote}catch(e){note.value=defaultNote}
   note.addEventListener("input",function(){try{localStorage.setItem(noteKey(),note.value)}catch(e){document.querySelector(".report-note-hint").textContent="Device storage is unavailable. Print this brief to retain your note."}});
   document.getElementById("copyStatus").textContent="";
@@ -5452,5 +5943,256 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
 })();
 
 </script>
+<script>
+(()=>{
+ const sites={
+  "port": {"title":"Port flyover","place":"Convent Junction","lon":83.28902,"lat":17.71794},
+  "rail": {"title":"Vizag Junction","place":"Station","lon":83.29062,"lat":17.72143},
+  "hill": {"title":"Kailasagiri","place":"Hill park","lon":83.342236,"lat":17.748992},
+  "air": {"title":"Bhogapuram","place":"Passenger terminal","lon":83.50623,"lat":17.97693}
+}
+,host=document.getElementById('works'),marks=document.getElementById('vw-marks');
+ const button=document.getElementById('vw-open'),mobile=document.getElementById('vw-mobile');
+ let work,opening,attempt=0,token=0,waiting=null,expanded=false,returnTo,book='',annotations=true;
+ // Imports cannot be aborted. Stop awaiting them on exit and ignore late results.
+ function waitFor3D(task,signal,ms=12000){
+   let timer,cancel;
+   const limit=new Promise((_,reject)=>{
+     timer=setTimeout(()=>reject(Error('3D loading timed out')),ms);
+     cancel=()=>reject(Error('3D loading cancelled'));
+     if(signal.aborted)cancel();
+     else signal.addEventListener('abort',cancel,{once:true});
+   });
+   return Promise.race([task,limit]).finally(()=>{
+     clearTimeout(timer);signal.removeEventListener('abort',cancel);
+   });
+ }
+ // Gazetteer anchors only. Concept models never enter the site/marker register.
+ const tours={
+   bay:['Madhurawada',83.35402,17.81025,'Bay Tech City','waterfront btc bay tech city'],
+   rush:['Rushikonda',83.38487,17.79307,'Headland walk','rushikonda rishikonda'],
+   kapula:['Kapula Uppada',83.38556,17.85362,'Rain garden','kapula uppada kapuluppada'],
+   bheem:['Bheemunipatnam ( Bheemili )',83.45087,17.89139,'Heritage walk','bheemunipatnam bheemili'],
+   campus:['Madhurawada',83.35402,17.81025,'IT campus','madhurawada it campus'],
+   beach:['Pandurangapuram',83.32172,17.71596,'Beach promenade','rk beach promenade pandurangapuram'],
+   metro:['Dwaraka Nagar',83.3093,17.72859,'Metro interchange','metro dwaraka nagar'],
+   freight:['Gajuwaka',83.21301,17.6814,'Freight yard','gajuwaka freight yard']
+ };
+ const tourKey=id=>Object.hasOwn(tours,id);
+ const keywords={port:'freight port flyover dock convent junction',rail:'station train railway visakhapatnam junction vizag yard',hill:'kailasagiri cable car ropeway gondola',air:'bhogapuram airport asri terminal'};
+ window.vizagMatches=q=>Object.keys(sites)
+   .filter(k=>q==='3d'||keywords[k].includes(q)||sites[k].title.toLowerCase().includes(q))
+   .map(work=>({work,n:sites[work].title,t:'3D project'})).concat(Object.entries(tours)
+   .filter(([,v])=>q==='3d'||q.length>=2&&(v[3].toLowerCase().includes(q)||q==='btc'&&v[4].includes('btc')||q.startsWith('rk beach')&&v[4].includes('rk beach')||q.startsWith('3d ')&&v[4].includes(q.slice(3))))
+   .map(([work,v])=>({work,n:v[3],t:work==='bay'?'3D guided tour':'3D concept · '+placeLabel(v[0])})));
+ window.vizagNearby=function(res){
+   if(!res.ll)return '';
+   const [lon,lat]=res.ll;
+   const matches=Object.keys(sites).map(k=>[k,Math.hypot((lon-sites[k].lon)*105.9,(lat-sites[k].lat)*110.65)]).filter(a=>a[1]<1).sort((a,b)=>a[1]-b[1]);
+   const launch=valid(res.ll)?'<button class="vw-here" onclick="openHere()">Explore this point in 3D ↗</button>':'';
+   if(!matches.length)return launch;
+   return '<div class="vw-near" lang="en">Nearby references within 1 km · approximate'+matches.map(([k])=>'<button onclick="openWorks(\''+k+'\')">'+sites[k].title+' · 3D ↗</button>').join('')+'</div>'+launch;
+ };
+ const labels=Object.entries(sites).map(([key,s])=>{
+   const el=document.createElement('button'),line=document.createElement('i');el.hidden=line.hidden=true;
+   el.textContent=s.title;el.setAttribute('aria-label','View '+s.title+' in 3D');el.dataset.locator=key;
+   el.onclick=()=>openWorks(key);marks.append(line,el);
+   return {el,line,key,s};
+ });
+ window.vmrMarks=function(){
+   marks.hidden=!annotations||!mapLoaded||expanded||!!LAST||immOn()||meas.on||cmp||mode!=='plan'||showTanks||!!isoZone;
+   if(marks.hidden)return;
+   const width=stage.clientWidth,height=stage.clientHeight,phone=MOBILE;
+   const narrow=phone&&!mLand(),foot=phone?height-(narrow?mDet()[0]:0)-75:height-56;
+   const left=phone?6:(document.body.classList.contains('briefing')?377:18),right=mLand()?width-document.getElementById('msheet').offsetWidth:width-8;
+   // Leave a gutter around the mobile controls. Keep the anchor on the plan.
+   const railTop=phone?height-(narrow?mDet()[0]:0)-165:height;
+   const seen=[];
+   for(const {el,line,key,s} of labels){
+     const [xx,yy]=ll2px(s.lon,s.lat),x=view.x+xx*view.s,y=view.y+yy*view.s;
+     el.hidden=line.hidden=true;
+     if(x<left||x>right||y<(phone?100:0)||y>foot+(phone?35:25))continue;
+     const a=key==='rail'||key==='port'?-1:1,d={port:24,rail:-21,air:-35,hill:9}[key];
+     for(const [dir,top] of [[a,d],[-a,d],[a,d+45],[a,d-46],[-a,d+78],[a,d-80],[-a,d-83],[a,d+93]]){
+       const v=Math.max(phone?134:24,Math.min(foot,y+top));
+       const edge=phone&&v+22>=railTop?right-60:right;
+       const u=Math.max(left+54,Math.min(edge-54,x+dir*(narrow?65:85)));
+       if(u+53>edge||Math.abs(v-y)>130||seen.some(([p,q])=>Math.abs(p-u)<113&&Math.abs(v-q)<41))continue;
+       el.hidden=line.hidden=false;
+       el.style.transform='translate('+Math.round(u-53)+'px,'+Math.round(v-18)+'px)';
+       line.style.width=Math.hypot(u-x,v-y)+'px';
+       line.style.transform='translate('+x+'px,'+y+'px) rotate('+Math.atan2(v-y,u-x)+'rad)';
+       seen.push([u,v]);break;
+     }
+   }
+ };
+ function sheet(){
+   const g=VERSIONS[VER].geo,geo={...GEO};
+   return {image:plan,version:VERSIONS[VER].label,ll:(x,y)=>px2llG(g,x,y),tiles:TILES,
+     tileLL:(x,y)=>px2llG(geo,x,y),sat:satReady?sat:null};
+ }
+ function state(on){
+   expanded=on;host.hidden=!on;
+   document.body.classList.toggle('vw-on',on);
+   button.setAttribute('aria-pressed',String(on));
+   button.textContent=on?'2D plan':'3D map';
+   document.getElementById('cv').setAttribute('aria-hidden',String(on));
+   if(ready)vmrMarks();
+   mobile?.setAttribute('aria-pressed',String(on));
+ }
+ function back(focus=true){
+   token++;waiting=null;
+   if(!expanded)return;
+   if(opening){opening.abort();opening=null;attempt++}
+   work?.leave();state(false);window.dispatchEvent(new Event('vmr-plan-visible'));
+   if(location.hash.startsWith('#works='))history.replaceState(null,'',location.pathname+location.search+book);
+   if(focus)(returnTo?.isConnected&&returnTo.getClientRects().length?returnTo:MOBILE?mobile:button).focus({preventScroll:true});
+   if(ready)draw();
+ }
+ function read(id,point,reference){
+   if(!ready||!mapLoaded||(point&&around(point).outside))return false;
+   const s=sites[id];if(!s&&!point)return false;
+   back(false);toggleBrief(false);
+   const [lon,lat]=point||[s.lon,s.lat];
+   const name=reference||(point?PLACES.find(p=>Math.abs(p.lo-lon)<1e-6&&Math.abs(p.la-lat)<1e-6)?.n:s.title+' · area reference');
+   flyToReading(lon,lat,name||'Selected map point',7);
+   return !!LAST?.ll&&Math.abs(LAST.ll[0]-lon)<1e-6&&Math.abs(LAST.ll[1]-lat)<1e-6;
+ }
+ function valid(p){
+   return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=82.15&&p[0]<=83.98&&p[1]>=17.08&&p[1]<=18.62;
+ }
+ function around(p){
+   const dist=q=>Math.hypot(105.9*(q.lo-p[0]),110.65*(q.la-p[1]));
+   const nearest=PLACES.filter(q=>valid([q.lo,q.la])).map(q=>({...q,d:dist(q)})).sort((a,b)=>a.d-b.d).slice(0,4);
+   const [u,v]=idPx(...p).map(a=>Math.floor(a*ID_SCALE));
+   const [ix,iy]=ll2px(...p);
+   const outside=u<0||v<0||u>=idc.width||v>=idc.height||ix<0||iy<0||ix>=IW||iy>=IH;
+   const sample=outside?null:probeAt(idx,LOOKUP,idc.width,idc.height,u,v);
+   return {nearest,sample,outside};
+ }
+ function places(query){
+   const q=query.trim().toLowerCase();
+   const choices=q.length>=2?vizagMatches(q):[];
+   if(q.length>=2&&("bay tech city".startsWith(q)||q==="btc"))choices.unshift({bay:true,n:"Bay Tech City",t:"2D guided map"});
+   const rank=p=>p.n.toLowerCase()===q?0:p.n.toLowerCase().startsWith(q)?1:2;
+   const matches=PLACES.filter(o=>o.n.toLowerCase().includes(q)&&valid([o.lo,o.la]))
+     .sort((a,b)=>rank(a)-rank(b));
+   return choices.concat(matches.slice(0,Math.max(6,matches.filter(p=>p.n.toLowerCase()===q).length)));
+ }
+ function hash(k,point,model=false){
+   const id=point?'here':k||'coast';
+   const position=point?'&lo='+point[0].toFixed(6)+'&la='+point[1].toFixed(6):'';
+   history.replaceState(null,'','#works='+id+position+(model?'&model=1':'')+(VER==='draft'?'&v=draft':''));
+ }
+ window.go3DPlace=q=>{
+   if(!expanded||!valid([q.lo,q.la]))return false;
+   openWorks([q.lo,q.la]);return true;
+ };
+ window.openHere=()=>openWorks(valid(LAST?.ll)?LAST.ll.slice():'');
+ window.toggleWorks=()=>expanded?back():openHere();
+ window.toggleProjectLabels=function(btn){
+   annotations=!annotations;
+   document.querySelectorAll('button[onclick^="toggleProjectLabels"]').forEach(b=>{
+     b.setAttribute('aria-pressed',String(annotations));
+     b.textContent=annotations?'Hide project markers':'Show project markers';
+   });
+   vmrMarks();
+ };
+ function loading(id,failed=false){
+   host.innerHTML='<div class="vw-wait"><span role="status">'+
+     (failed?'Could not open the 3D map.':'Loading the Vizag map…')+
+     '</span><div>'+(failed?'<button data-retry>Retry 3D</button>':'')+
+     '<button data-back>Back to plan</button></div></div>';
+   host.querySelector('[data-back]').onclick=()=>back();
+   if(failed)host.querySelector('[data-retry]').onclick=()=>openWorks(id);
+   host.querySelector('button').focus({preventScroll:true});
+ }
+ window.openWorks=async function(id=''){
+   if(id==='coast')id='';
+   if(typeof id!=='string'&&!valid(id))return;
+   if(id&&!valid(id)&&!tourKey(id)&&!Object.hasOwn(sites,id))return;
+   if(!mapLoaded){waiting=id;return}
+   if(!expanded){
+    book=location.hash.startsWith('#works=')?'':location.hash;
+    returnTo=document.activeElement;
+    if(document.body.classList.contains('briefing'))toggleBrief(false);
+    if(immOn())toggleImm(false);
+    if(meas.on)toggleMeas(false);
+    state(true);host.dataset.selected=id||'coast';
+   }
+   const seq=++token;
+   try{
+    if(!work){
+     opening?.abort();opening=new AbortController();loading(id);
+     const src='./works/explorer.js?v=202e9dc4e0'+(attempt?'&retry='+attempt:'');
+     const m=await waitFor3D(import(src),opening.signal);
+     if(seq!==token||!expanded)return;
+     opening=null;
+     work=m.start(host,sites,{read,back,hash,sheet,around,places,valid,tours,waitFor3D,
+       notices(){openTracker('Bay Tech City')},
+       report(question){openReport(question)},
+       bay(){back(false);visitRecord('bay')}});
+    }
+    const opts=new URLSearchParams(location.hash.slice(1));
+    await work.show(id,tourKey(id)&&opts.get('works')===id&&opts.get('model')==='1');
+   }catch(e){
+    if(seq!==token)return;
+    console.warn('Project map unavailable',e.message);
+    if(work){back();announce('Could not open the 3D map.');return}
+    opening=null;attempt++;loading(id,true);
+   }
+ };
+ window.addEventListener('keydown',e=>{
+   if(expanded&&e.key==='Escape'&&e.target===document.body){e.preventDefault();e.stopImmediatePropagation();back()}
+ },true);
+ // Search results can be removed before the click bubbles. Keep the event
+ // in this map even if the original target no longer has a #works ancestor.
+ host.addEventListener('click',e=>e.stopPropagation());
+ host.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();back()}e.stopPropagation()});
+ // Reports snapshot the 2D reading synchronously. Resolve the 3D target
+ // first, including an inspected point, or decline to use an old reading.
+ window.prepare3DReading=()=>{
+   if(!expanded)return true;
+   if(!ready||!mapLoaded||!work){announce('Wait for the map to finish loading.');return false}
+   const {id,point,reference}=work.reviewTarget();
+   if(!point&&!id){back(false);briefOverview();return true}
+   if(read(id,point,reference))return true;
+   const message='Select a point inside the plan image to prepare a brief.';
+   if(expanded)work.notify(message);else announce(message);
+   return false;
+ };
+ // Keep all existing map tools. A 2D-only action returns to the sheet in the same stage.
+ document.querySelector('header').addEventListener('click',e=>{
+   if(!expanded||e.target.closest('#vw-open,.find,[data-map-brief]'))return;
+   if(e.target.closest('#vDraft,#vFinal')){
+     const next=e.target.closest('#vDraft')?'draft':'final';
+     if(VER!==next){const k=work?.location()||host.dataset.selected||'coast';back(false);waiting=k}
+     return;
+   }
+   if(e.target.closest('button,summary,.satwrap'))back(false);
+ },true);
+ document.getElementById('satMix').addEventListener('input',()=>{if(expanded)back(false)},true);
+ window.vmrReady=()=>{
+   vmrMarks();
+   if(waiting!==null){const k=waiting;waiting=null;openWorks(k)}
+ };
+ window.exitProjectMap=()=>back(false);
+ function deep(){
+   if(!location.hash.startsWith('#works=')){if(expanded)back(false);return}
+   const opt=new URLSearchParams(location.hash.slice(1));
+   let key=opt.get('works');
+   if(key==='here'){
+     key=[Number(opt.get('lo')),Number(opt.get('la'))];
+     if(!valid(key))return;
+   }else if(key!=='coast'&&!tourKey(key)&&!Object.hasOwn(sites,key))return;
+   const target=opt.get('v')==='draft'?'draft':'final';
+   if(VER!==target){
+     back(false);waiting=key;setVersion(target);
+   }else openWorks(key);
+ }
+ addEventListener('hashchange',deep);deep();
+})();
+</script>
+
 </body>
 </html>

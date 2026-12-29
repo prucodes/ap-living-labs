@@ -1,0 +1,30 @@
+{
+  "area": "vizag",
+  "credited": "© Google Research, Open Buildings Temporal v1 (2023) and OpenStreetMap contributors. ODbL 1.0. Contains modified Copernicus Sentinel data 2023.",
+  "source": "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1",
+  "buildings": 87433,
+  "tagged": 59,
+  "floors": 1023,
+  "matched": 19665,
+  "placeholder": 66686,
+  "heights_m_percentiles_10_50_90": [
+    5.0,
+    9.0,
+    17.0
+  ],
+  "checks": {
+    "floor_proxy": {
+      "pairs": 810,
+      "median_abs_difference_m": 2.4,
+      "placeholder_abs_difference_m": 7.3
+    },
+    "tagged_metres": {
+      "pairs": 28,
+      "median_abs_difference_m": 2.0,
+      "placeholder_abs_difference_m": 5.5
+    }
+  },
+  "output": "vizag-heights.json",
+  "sha256": "d432eaed8544b6bb6ac3e789da6ec6393f86448958d44f2d9f3099d575cce8ca",
+  "grid_sha256": "b4d2a8a674a9fff3aecbdad666a9f5dd02759f11a446355b041d36f99474a879"
+}

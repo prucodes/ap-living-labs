@@ -1,0 +1,29 @@
+{
+  "sha256": {
+    "N17_00_E082.tif": "7959862a0f0dc6fb742d37dedd3dc47754a9dc32272dd3dae4c8d89b99095026",
+    "N17_00_E083.tif": "fd8b5c09fc1f1d28deb78f287c830e1c0041ee7eabb813f8bc2b25456653fd29",
+    "N18_00_E082.tif": "875e607a3ca97d74c2ffb0f6d06f042dec41838512a1628dbbd175720747a0b1",
+    "N18_00_E083.tif": "f4da3b78bdadb9405c6c6e8d04c68c32424665d63741d60e2e19d48f60274cc5",
+    "vizag-canopy.tif": "be780166861fa1a85fb266a3adad2d2958fbd0930d81dca7eb27a34e26920b3c",
+    "S2B_44QQF_20261212_0_L2A-TCI.tif": "e7df6ccd10b1b7aea40dd07fa3e85fa21021234dda33755372e62bc664bf2503",
+    "S2B_44QQF_20261212_0_L2A-SCL.tif": "e534e2a2e27ab26be0e9d69f4b9a21e88148bba5f1fe574ee895e28bc17dc44d",
+    "S2B_44QQE_20261122_0_L2A-TCI.tif": "37b303317bde05b066a7bcd4bbc1b06b22787d27b50df788d24d907bdaba0d49",
+    "S2B_44QQE_20261122_0_L2A-SCL.tif": "13b8776f908f4eaf4ec07eaad99e07f566291c4cf922825d288bed5ac1934022",
+    "basemap.jpg": "3f59460772083846a80cf9c394d2ba288c9b1eee64a341d049a7aeb8c9786d51"
+  },
+  "spacing_m": 10240,
+  "margin_m": 2560,
+  "imagery": "Contains modified Copernicus Sentinel data 2025\u201326. The index lists scene inputs and mean input weights before subsequent blending, not disjoint area fractions.",
+  "relief": "Copernicus DEM GLO-30, display only.",
+  "canopy": "Meta and WRI High Resolution Canopy Height Maps v2. Source imagery \u00a9 2016 Vantor. Resampled for display, CC BY 4.0.",
+  "building_heights": {
+    "credit": "\u00a9 Google Research, Open Buildings Temporal v1 (2023) and OpenStreetMap contributors. Contains modified Copernicus Sentinel data 2023. Historical model estimates and assumed values are not measurements.",
+    "source": "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1",
+    "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "database": "../vizag-heights.json",
+    "summary": "../vizag-heights-lock.json"
+  },
+  "canopy_source": "https://registry.opendata.aws/dataforgood-fb-forestsv2/",
+  "canopy_license": "https://creativecommons.org/licenses/by/4.0/",
+  "terrain_notice": "Terrain produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA. All rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30."
+}
