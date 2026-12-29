@@ -6,19 +6,19 @@
 <meta name="theme-color" content="#092828">
 <title>Vizag Coast · Digital twin pilot | VMR Plan Reader</title>
 <link rel="icon" href="../vmrda-plan/app-icon-192-v2.png">
-<link rel="stylesheet" href="coast.css?v=1c1c5611b1">
-<link rel="modulepreload" href="coast.js?v=1c1c5611b1">
-<link rel="modulepreload" href="land.js?v=1c1c5611b1">
+<link rel="stylesheet" href="coast.css?v=4683126950">
+<link rel="modulepreload" href="coast.js?v=4683126950">
+<link rel="modulepreload" href="land.js?v=4683126950">
 <script>
 if(!['timeline','plan','radar'].includes(new URLSearchParams(location.hash.slice(1)).get('view'))){
  const places=typeof DecompressionStream==='function'?'places.json.gz':'places.json';
- for(const href of [places+'?v=1c1c5611b1','../vmrda-plan/works/detail/-1_0.jpg']){
+ for(const href of [places+'?v=4683126950','../vmrda-plan/works/detail/-1_0.jpg']){
   const link=document.createElement('link');
   link.rel='preload';link.as='fetch';link.crossOrigin='anonymous';link.fetchPriority='high';link.href=href;
   document.head.append(link);
  }
 }else{
- const link=document.createElement('link');link.rel='modulepreload';link.href='compare.js?v=1c1c5611b1';
+ const link=document.createElement('link');link.rel='modulepreload';link.href='compare.js?v=4683126950';
  document.head.append(link);
 }
 </script>
@@ -147,11 +147,11 @@ if(!['timeline','plan','radar'].includes(new URLSearchParams(location.hash.slice
 <p><a href="https://sites.research.google/gr/open-buildings/">Google Research Open Buildings v3</a> via <a href="https://source.coop/cholmes/google-open-buildings">Source Cooperative</a>. May 2023 detections supplement mapped outlines. We screen by score and omit overlaps with mapped buildings, roads and selected other features. Roof detections can be shifted, merged, outdated or incorrect.</p>
 <h3>How to read heights</h3>
 <p>First choice is a mapped height. Otherwise mapped levels use a 3.1 m per storey assumption, followed by screened estimates from <a href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1">Google Research Open Buildings Temporal v1</a> (2023). Flat outlines have no supported height. The surface can already include roofs and trees. Do not use the model to measure heights or clearances.</p>
-<p>Download the derived database under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a href="blocks.json?v=1c1c5611b1" download>Building outlines</a> · <a href="places.json?v=1c1c5611b1" download>Places and linework</a></p>
+<p>Download the derived database under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a href="blocks.json?v=4683126950" download>Building outlines</a> · <a href="places.json?v=4683126950" download>Places and linework</a></p>
 <h3>Time and plan</h3>
-<p><a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Sentinel-2 L2A</a> via Earth Search. November previews use the same 10 m grid. Each links to its original RGB window. We skipped 2021 because cloud screening left no suitable November view. The centre ring marks your reference point. Clouds, haze, tides and shadows can vary. <a href="history.json?v=1c1c5611b1">Scene records</a></p>
-<p>Contains modified Copernicus Sentinel data 2018–20 and 2022–26. The 3D buildings and heights stay fixed. Only the satellite views change with the date. Plan previews show the published VMRDA sheets on the same grid. <a href="plan.json?v=1c1c5611b1">Plan sources</a></p>
-<p><a href="https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc">Sentinel-1 RTC</a> by Catalyst via Microsoft Planetary Computer, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Contains modified Copernicus Sentinel data 2022–26. Seasonal radar medians can vary with vegetation, moisture, geometry and the satellite used. <a href="radar.json?v=1c1c5611b1">Acquisitions and method</a></p>
+<p><a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Sentinel-2 L2A</a> via Earth Search. November previews use the same 10 m grid. Each links to its original RGB window. We skipped 2021 because cloud screening left no suitable November view. The centre ring marks your reference point. Clouds, haze, tides and shadows can vary. <a href="history.json?v=4683126950">Scene records</a></p>
+<p>Contains modified Copernicus Sentinel data 2018–20 and 2022–26. The 3D buildings and heights stay fixed. Only the satellite views change with the date. Plan previews show the published VMRDA sheets on the same grid. <a href="plan.json?v=4683126950">Plan sources</a></p>
+<p><a href="https://planetarycomputer.microsoft.com/dataset/sentinel-1-rtc">Sentinel-1 RTC</a> by Catalyst via Microsoft Planetary Computer, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Contains modified Copernicus Sentinel data 2022–26. Seasonal radar medians can vary with vegetation, moisture, geometry and the satellite used. <a href="radar.json?v=4683126950">Acquisitions and method</a></p>
 <h3>Land and vegetation</h3>
 <p>Contains modified Copernicus Sentinel data 2023 and 2025–26. The 10 m Sentinel-2 backdrop prioritises 22 Nov 2026 with other dates to fill gaps. <a href="../vmrda-plan/works/detail/sources.json">Source records</a></p>
 <p>Tree symbols represent filtered canopy samples from <a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/">Meta and WRI canopy heights v2</a> (2026), source imagery © 2016 Vantor, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The display grid is averaged to 8 m. Individual trees are illustrative.</p>
@@ -162,9 +162,9 @@ document.querySelector('#notice a').onclick=e=>{e.preventDefault();location.relo
 window.watchMap=function(){window.delayWarning=setTimeout(function(){document.querySelector('#status').hidden=true;const n=document.querySelector('#notice');n.hidden=false;n.querySelector('span').textContent='Map taking longer than expected.'},12000)};window.watchMap();
 </script>
 <script type="module">
-import('./coast.js?v=1c1c5611b1').catch(async()=>{
+import('./coast.js?v=4683126950').catch(async()=>{
  await new Promise(resolve=>setTimeout(resolve,350));
- await import('./coast.js?v=1c1c5611b1&retry=1');
+ await import('./coast.js?v=4683126950&retry=1');
 }).catch(()=>{
  clearTimeout(window.delayWarning);
  document.querySelector('#status').hidden=true;

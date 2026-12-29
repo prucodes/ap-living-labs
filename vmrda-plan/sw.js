@@ -16,7 +16,7 @@
  *
  * Nothing here is written by the page and nothing leaves the device.
  */
-const BUILD = "1c1c5611b1";
+const BUILD = "4683126950";
 const SHELL_CACHE = "vmr-shell-" + BUILD;
 const TILE_CACHE = "vmr-tiles-v1";
 const ASSET_CACHE = "vmr-assets-" + BUILD;
@@ -26,19 +26,30 @@ const SHELL = ["./places.json", "./rules.json", "./locality_layer.json", "./tank
 const openCache = name => caches.open(name).catch(() => null);
 const match = (cache, req) => cache?.match(req).catch(() => null);
 
-/* Registration happens after the first map has loaded. Seed only images that
- * are already in the HTTP cache, without downloading the other plan. */
+// Seed only maps already on the device. WebKit may not expose the HTTP
+// cache to only-if-cached. Check earlier worker responses before activation
+// clears their caches, and keep only byte-identical maps from this build.
+const MAP_DIGESTS = {"final-overview.jpg": "54313beb2feb51ccd3a8e4b47f62965e465048d0cf667d5f4efa995c4e358b8b", "final_zones.png": "c3b17ac8d8e41472f0d713583022f70ef010a16299e535ff96c3c0516612c6da", "draft-overview.jpg": "99db7a59c9039db2cb3aa93fc643dcfe05419ef2d9ffc4952e56620e8d08a834", "zones.png": "68e66773d52893137abf654132127e8b7dd8e5bcc2373bdfb2409794796f3800", "final_plan.jpg": "380d0846378ae4e49180bd10d3fb0a149b127c7e8222e4e89afa8242786efeab", "plan.jpg": "fd19ff7ba61cac6f84da6775733325216035fad2c5e94a7ea241c24bac74c4bc", "basemap.jpg": "9caf51385276fb581684f8a966336d20ff4eec63c3a13bb0b6d90b029d746126"};
 async function keepFirstMap() {
   const cache = await openCache(ASSET_CACHE);
   if (!cache) return;
-  await Promise.allSettled(["final-overview.jpg", "draft-overview.jpg",
-                             "final_plan.jpg", "final_zones.png", "plan.jpg",
-                             "zones.png", "basemap.jpg"].map(async file => {
-    const res = await fetch(file, {mode: "same-origin", cache: "only-if-cached"});
-    if (res.ok && res.headers.get("Content-Type")?.startsWith("image/")) {
-      await cache.put(file, res);
+  const prior = (await caches.keys()).filter(k => k.startsWith("vmr-assets-") && k !== ASSET_CACHE).reverse();
+  for (const [file, expected] of Object.entries(MAP_DIGESTS)) {
+    const url = new URL(file, self.location.href).href;
+    if (await match(cache, url)) continue;
+    for (const key of [...prior, null]) {
+      try {
+        const res = key ? await caches.match(url, {cacheName: key})
+                        : await fetch(url, {mode: "same-origin", cache: "only-if-cached"});
+        if (!res?.ok) continue;
+        const hash = await crypto.subtle.digest("SHA-256", await res.clone().arrayBuffer());
+        const hex = Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, "0")).join("");
+        if (hex !== expected) continue;
+        await cache.put(url, res);
+        break;
+      } catch {} // Restricted storage or an unsupported cache mode. Never fetch online here.
     }
-  }));
+  }
 }
 
 self.addEventListener("install", (e) => {

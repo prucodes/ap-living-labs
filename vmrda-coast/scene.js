@@ -1,9 +1,9 @@
 // A failed module URL stays failed for the document. A second attempt uses a fresh URL.
 const T=await (new URL(import.meta.url).searchParams.has('retry')
- ? import('../vmrda-plan/works/three-160.js?v=1c1c5611b1&retry=1')
- : import('../vmrda-plan/works/three-160.js?v=1c1c5611b1'));
-const {artwork,makeCanvas,left,top,span,clamp,surface,crowns,indexBlocks}=await import('./land.js?v=1c1c5611b1')
- .catch(()=>import('./land.js?v=1c1c5611b1&retry=1'));
+ ? import('../vmrda-plan/works/three-160.js?v=4683126950&retry=1')
+ : import('../vmrda-plan/works/three-160.js?v=4683126950'));
+const {artwork,makeCanvas,left,top,span,clamp,surface,crowns,indexBlocks}=await import('./land.js?v=4683126950')
+ .catch(()=>import('./land.js?v=4683126950&retry=1'));
 const fogGL='vec3 haze(vec3 c,float d){return mix(c,vec3(.815,.903,.903),smoothstep(fogStart,fogStart+3300.,d));}';
 const vertexGL='varying vec3 P; varying float depth; varying vec3 normalV; void main(){ P=position;normalV=normal;vec4 v=modelViewMatrix*vec4(P,1.);depth=-v.z;gl_Position=projectionMatrix*v;}';
 const fragGL='varying vec3 P;varying float depth;varying vec3 normalV;uniform float fogStart;'+fogGL;

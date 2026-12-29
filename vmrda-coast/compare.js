@@ -15,7 +15,7 @@ const $=s=>document.querySelector(s);
 const dialog=$('#compare'), box=$('#compareBox'), canvas=$('#split'), ctx=canvas.getContext('2d');
 const seam=$('#seam'), range=$('#reveal'), year=$('#year'), end=$('#toYear'), sheet=$('#sheet');
 const status=$('#compareState'), retry=$('#retryLayer'), play=$('#animate');
-const version='?v=1c1c5611b1';
+const version='?v=4683126950';
 const cache=new Map(), pending=new Map();
 let scenes=[], keys=[], timeline, point, origin, label, originalName, cursor, anchors;
 let zoom=1, frame, turn=0, tab, solo=false, playing=false, timer, radar, cell;

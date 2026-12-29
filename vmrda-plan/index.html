@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VMR Plan Reader</title>
-<meta name="vmr-release" content="1c1c5611b1">
+<meta name="vmr-release" content="4683126950">
 <script>
 // Warm the module graph only when a shared link explicitly opens 3D.
 if(location.hash.startsWith('#works=')){
@@ -15,7 +15,7 @@ if(location.hash.startsWith('#works=')){
   document.head.appendChild(image);
   for(const file of ['explorer','scene','three-160']){
     const link=document.createElement('link');
-    link.rel='modulepreload';link.href='./works/'+file+'.js?v=1c1c5611b1';
+    link.rel='modulepreload';link.href='./works/'+file+'.js?v=4683126950';
     document.head.appendChild(link);
   }
 }
@@ -2878,7 +2878,7 @@ async function loadImg(im,src,onp=()=>{}){
         // On a first visit the worker may only start after these transfers.
         if(!navigator.serviceWorker?.controller&&window.isSecureContext){
           try{
-            caches.open("vmr-assets-1c1c5611b1").then(c=>
+            caches.open("vmr-assets-4683126950").then(c=>
               c.put(new URL(src,location.href),new Response(blob))).catch(()=>{});
           }catch{} // Storage may be disabled. The decoded sheet still works.
         }
@@ -6377,7 +6377,7 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
    try{
     if(!work){
      opening?.abort();opening=new AbortController();loading(id);
-     const src='./works/explorer.js?v=1c1c5611b1'+(attempt?'&retry='+attempt:'');
+     const src='./works/explorer.js?v=4683126950'+(attempt?'&retry='+attempt:'');
      const m=await waitFor3D(import(src),opening.signal);
      if(seq!==token||!expanded)return;
      opening=null;

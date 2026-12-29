@@ -1,6 +1,6 @@
 // Metres east, up, south. The mesh is a presentation aid only. Point readings
 // must run through identify() on the actual sheet, never a projected texture.
-import {relief,tileKey} from './relief.js?v=1c1c5611b1';
+import {relief,tileKey} from './relief.js?v=4683126950';
 const X=105900,Z=110650,LON=83.399,LAT=17.829;
 const point=(lon,lat)=>[(lon-LON)*X,(LAT-lat)*Z];
 const [west,north]=point(82.15,18.62),[east,south]=point(83.98,17.08);

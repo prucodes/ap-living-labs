@@ -1,5 +1,5 @@
-import {createGuide,coastLink} from './guide.js?v=1c1c5611b1';
-import {records,fields,compare,explanation} from './records.js?v=1c1c5611b1';
+import {createGuide,coastLink} from './guide.js?v=4683126950';
+import {records,fields,compare,explanation} from './records.js?v=4683126950';
 const reliefCredits=`<p>Heights use OSM metres, then storeys × 3.1 m, then <a href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1" target="_blank" rel="noopener">Google Research Open Buildings Temporal v1</a> estimates (2023), otherwise a 5.5 m placeholder. The model can miss later development and tall or narrow structures. © Google Research and OpenStreetMap contributors, <a href="./works/vizag-heights.json" target="_blank" rel="noopener">ODbL 1.0 height data</a>.</p>
  <p>Contains modified Copernicus Sentinel data 2023, 2025–26. Close views blend 10 m satellite images (22 Nov and 12 Dec 2026) where clear over a regional mosaic. The fine surface uses Copernicus GLO-30 with local smoothing under project models. Colours, shadows and facade textures are illustrative.</p>
  <p>Central canopy is based on <a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/" target="_blank" rel="noopener">Meta and WRI High Resolution Canopy Height Maps v2</a>, resampled for display. Source imagery © 2016 Vantor. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Crowns are schematic. <a href="./works/detail/sources.json" target="_blank" rel="noopener">Source record ↗</a></p>`;
@@ -304,7 +304,7 @@ export function start(dialog,sites,reader){
      const signal=request.signal;
      const url=new URL('./scene.js',import.meta.url);
      url.search=new URL(import.meta.url).search;url.searchParams.set('retry',retry);
-     const module=retry?import(url.href):import('./scene.js?v=1c1c5611b1');
+     const module=retry?import(url.href):import('./scene.js?v=4683126950');
      starting=reader.waitFor3D(module,signal).then(m=>{
        if(signal.aborted)return null;
        message.textContent='Loading terrain…';

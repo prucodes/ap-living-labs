@@ -1,5 +1,5 @@
 // An illustrative freight handling study. No facility footprint or capacity is implied.
-import {kit} from './kit.js?v=1c1c5611b1';
+import {kit} from './kit.js?v=4683126950';
 export const shot={azimuth:29,elevation:28,targetY:8};
 export function build(T,group){
  const {box:b,place:p,beam,tree,palm,pick,rand,done}=kit(T,group,368);

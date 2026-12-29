@@ -1,5 +1,5 @@
-const {xy,ll,clamp,groundPaint,top,left,span,indexBlocks}=await import('./land.js?v=1c1c5611b1')
- .catch(()=>import('./land.js?v=1c1c5611b1&retry=1'));
+const {xy,ll,clamp,groundPaint,top,left,span,indexBlocks}=await import('./land.js?v=4683126950')
+ .catch(()=>import('./land.js?v=4683126950&retry=1'));
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const world=$('#world'),mobile=()=>innerWidth<=720&&innerHeight>520;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -237,7 +237,7 @@ async function openReview(params=new URLSearchParams(),route){
  if(!d.open)d.showModal();
  d.scrollTop=0;
  try{
-   const entry='./compare.js?v=1c1c5611b1';
+   const entry='./compare.js?v=4683126950';
    const mod=reviewModule||await bounded(onceMore(()=>{
      const n=reviewAttempts++;
      return import(n?entry+'&retry='+n:entry);
@@ -276,7 +276,9 @@ function setup(){
  }
  $('#allPlaces').onclick=()=>showDialog('#places');
  $('#play').onclick=()=>{
-   if(playing){pause();fly=null;manual=true;invalidate();return}
+   // The stop card and plan link already point at the destination.
+   // Let an active approach land there, then hold until Play.
+   if(playing){pause();return}
    if(active===stops.length-1)go(0);
    else if(manual||focused!==stops[active][0])go(active);
    playing=true;started=performance.now();$('#play').innerHTML=icon('pause')+'Pause';invalidate();
@@ -427,7 +429,7 @@ async function request(url,image,priority){
 }
 async function modelData(name,priority){
  const read=async packed=>{
-   const value=await request(name+(packed?'.gz':'')+'?v=1c1c5611b1',false,priority);
+   const value=await request(name+(packed?'.gz':'')+'?v=4683126950',false,priority);
    if(name==='blocks.json'?!value?.buildings?.length:!value?.anchors?.length||!value.window)throw Error('Incomplete model data');
    return value;
  };
@@ -518,7 +520,7 @@ async function boot(){
  const [blocks,dem,lib]=await Promise.allSettled([
    bounded(modelData('blocks.json','low'),31000),
    bounded(get(detail+'.png',true,'low'),31000),
-   bounded(onceMore(retry=>retry?import('./scene.js?v=1c1c5611b1&retry=1'):import('./scene.js?v=1c1c5611b1')),30000)]);
+   bounded(onceMore(retry=>retry?import('./scene.js?v=4683126950&retry=1'):import('./scene.js?v=4683126950')),30000)]);
  rows=blocks.value?.buildings||[];
  $('#buildings').checked=flags.buildings=!!rows.length;
  $('[data-mode=height]').disabled=!rows.length;

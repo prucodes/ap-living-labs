@@ -1,6 +1,6 @@
 // Study models for discussion. These are original, unlocated design ideas.
 // The common plinth is a presentation surface, never a mapped footprint.
-import {kit} from './kit.js?v=1c1c5611b1';
+import {kit} from './kit.js?v=4683126950';
 export const shots={
   rush:{azimuth:30,elevation:28,targetY:14},
   bheem:{azimuth:-26,elevation:26,targetY:10},
