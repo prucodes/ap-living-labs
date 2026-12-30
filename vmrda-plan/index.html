@@ -5,20 +5,30 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>VMR Plan Reader</title>
-<meta name="vmr-release" content="4683126950">
+<meta name="vmr-release" content="62268675f6">
 <script>
-// Warm the module graph only when a shared link explicitly opens 3D.
-if(location.hash.startsWith('#works=')){
-  const image=document.createElement('link');
-  image.rel='preload';image.as='image';image.fetchPriority='low';
-  image.href='./works/region-overview.jpg';
-  document.head.appendChild(image);
-  for(const file of ['explorer','scene','three-160']){
+// Only spend bandwidth on 3D after a deliberate visit.
+const primedWorks=new Set();
+function warmWorks(key,image=true){
+  const model=['rail','port','hill','air'].includes(key);
+  function preload(file,as,extra={}){
+    if(primedWorks.has(file))return;
+    primedWorks.add(file);
     const link=document.createElement('link');
-    link.rel='modulepreload';link.href='./works/'+file+'.js?v=4683126950';
+    if(as==='module')link.rel='modulepreload';
+    else {link.rel='preload';link.as=as}
+    Object.assign(link,extra);link.href='./works/'+file;
     document.head.appendChild(link);
   }
+  for(const file of ['explorer','scene','three-160','ground',...(model?[key]:[])]){
+    preload(file+'.js?v=62268675f6','module');
+  }
+  if((model||!key||key==='coast')&&typeof DecompressionStream==='function'){
+    preload('preview.bin.gz','fetch',{crossOrigin:'anonymous',fetchPriority:'high'});
+  }
+  if(image)preload('region-overview.jpg','image',{fetchPriority:'low'});
 }
+if(location.hash.startsWith('#works='))warmWorks(new URLSearchParams(location.hash.slice(1)).get('works'));
 </script>
 <!-- Layered map mark shared with the header. Inline icons keep the viewer self-contained. -->
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEoklEQVR4AbSXb2iVZRjGr/ew3Epbrpz7U1bqLMJSrECYi51ibv3BD2kw84sfKrCMhs0cyKbYosyyYWRzYIEWs0FmMLAmoidWmWAbrPyyrCyLVhN1y9BMe3t+z3je3r3neM423DjX+9zvc9/3dV3PnwNnMaX4y4/HCwvK4vWFZfHOgrLyARP7Y0P5wBBHvB7OFFKKRScL77t/TeyifjPzjb5UJnm5GvOflzvEoUY44Y5SBQby7qm4rnBB/EPf91+NFl2pd7jRQMtxBgaycy6+43ta4hLjNaKBluO3BqYuKF9Iwk2O94iWOw5rwPO8faMVnXnnLD3TWKPNe95S1dKHR9sujoOLGTO3u3403U4YceIfen9SybzZ1sRojZiL+WTMk6pGYgAxRAGx69nWtENgf+KIQOz6PHkTJrh02hHtmC9/Ttoqk2RlYeHenl7taWnVtoY3pAsXtKl5ncWKVctVubjCHg09pjXtB21zBy7/PWelCFdW/3/GiG/f2KLSnH6tvPca3XFDtj5pbbdCM267RQsfKRcjPZnvh5drDNjeYQ8njDhxOHn00BHVVt2s5w2Wzi/Qrqdu14H2hM4Ong2XBTFG2A0QTIaClAZKzA2PCrueMydPqXhytntV/rVXKWdCls7/dS6YiwaYmDl7VnTavqc00PHBXr3dsEX72vbaIm56S9NOrXn6RZ06d0nvHjqp/j//sbnNHT9r4sQcTSnKt+/Rx/fffme54IvmeI/xSAUaMdLc2GxvOTVcstqXajR1zlzNXXdYM+q+0ntdg7q6uEgYpMaBfkQBsZuPjikN3HpXSVB3rOuoLvX9oenFU+zlIvHQskVa37JBNRtX64UtDaqpX2Fz7BC7xc5FhcOccDgkGYgve1DLX14pxnATu1H76LPBsUzKnTRs27n9FZWl2lr3mqh1AnDAB4jdvBuTDCRaP9VnuzpU/nhVYMQVM0LO6lgl74AtZq5j58e8BkAUIAzn8W+OBTkXJBkggYkNi1YFRta3N9kdIQcQxAgmEAbMkQPsHj0II7pj7VbBSS6KlAbypt1k62hyztkRSCG3SfPARFgYQVZMrRNGnNhxmrZhnyQD00vna171YjHShAlIMEIn5JhAjHdAjDAgph444burl1hO+KgPI8nAj18eFsCAM0IDRsLHghhGGAHCmKQGYXqc8ORpN1rO0yd+YXoYkgyQxcCB19+0TRh5YPVzdkfIRY0gjCArJkeN60H4zIlf1d32keUiF0VKA64IIwASR8pIHjFEHTDBFrNqauhBuKttt1KtHA5gDPiDBJcDBiBhpAZygBiigBhhjoxVd5sVd2UQhkvyB80PEq9n6CX9EwPhY0EMI2FhV5NuxWEVT16P+UGijvBkptiJMGKAFbvtZi5Tfzhv/mfoiP2bpe3hyZHGiHWbrQZdI9ruZGYvS+/H+hOJPvOruC45nXmGrQaZK1NUeN4rfYnEcXMJpb7Og5s8X7tTlI3LFFq/dx5cC7k1QPD3+awnSBCPJ9BAy2kEBk5/vX+g74vEY2M9DkeYboQbDbRcXWDATXAc5mIWmfcGT/qc76qJx/jxB4c41AAn3FGi/wAAAP//NertEgAAAAZJREFUAwAAOFKHZ0v2EwAAAABJRU5ErkJggg==">
@@ -533,7 +543,7 @@ if(location.hash.startsWith('#works=')){
     font-size:12px;color:var(--dim)}
   .measbar button:hover{border-color:var(--cy);color:var(--cy)}
   body.measuring .stage{cursor:crosshair}
-  @media (max-width:760px), (max-width:900px) and (max-height:480px){
+  @media (max-width:760px), (max-width:1024px) and (max-height:480px){
     body.measuring .mtop,body.measuring .mver{opacity:0;pointer-events:none}
     .measbar{top:calc(env(safe-area-inset-top,0px) + 10px)}
     .measbar .mt{display:none}
@@ -563,7 +573,7 @@ if(location.hash.startsWith('#works=')){
   .mshell{display:none}
   .mpane{display:none}
 
-  @media (max-width:760px), (max-width:900px) and (max-height:480px){
+  @media (max-width:760px), (max-width:1024px) and (max-height:480px){
     header,footer,.zpanel,.hint,.zoombox,.read{display:none!important}
     .stage{box-shadow:inset 0 -90px 100px -70px rgba(0,0,0,.7)}
 
@@ -784,7 +794,7 @@ if(location.hash.startsWith('#works=')){
 
   /* Landscape on a phone: the sheet would eat the map, so it opens shorter
      and the rail moves in beside it rather than above it. */
-  @media (max-width:900px) and (max-height:480px){
+  @media (max-width:1024px) and (max-height:480px){
     .msheet{left:auto;right:0;width:min(360px,58vw);top:0;height:100%!important;
       border-radius:0;border-left:1px solid var(--line2);border-top:0}
     .mhandle{display:none}
@@ -1000,7 +1010,7 @@ if(location.hash.startsWith('#works=')){
     .briefpanel{width:305px;left:12px;top:12px;bottom:12px}.brief-scroll{padding:19px 16px}
     body.briefing .read{left:329px;width:min(325px,calc(100vw - 379px))}body.briefing .hint{left:329px}
   }
-  @media(max-width:760px), (max-width:900px) and (max-height:480px){
+  @media(max-width:760px), (max-width:1024px) and (max-height:480px){
     header{display:none}.briefpanel{position:fixed;inset:0;width:100%;border:0;border-radius:0;z-index:42;background:#101b25}
     .brief-head{padding:calc(env(safe-area-inset-top,0px) + 15px) 20px 15px}
     .brief-scroll{padding:24px;max-width:520px;width:100%;margin:auto}.brief-scroll h1{font-size:34px}
@@ -1090,7 +1100,7 @@ if(location.hash.startsWith('#works=')){
   .rw-card details{border-top:1px solid #a7c6ba26;margin-top:10px}.rw-card summary{min-height:44px;padding:12px 0;cursor:pointer;font-size:11px;color:#c8d9cf}.rw-card label{display:block;font-size:11px;margin:0 0 6px}.rw-note{width:100%;min-height:95px;resize:vertical;border:1px solid #a7c6ba44;border-radius:7px;background:#0c1a20;color:#e7efe8;padding:10px;font:12px/1.6 system-ui}.rw-card pre{white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.65 var(--mono);color:#b4cbbc}.rw-card a{color:#bdd8c5;text-underline-offset:3px}.rw-card .evidence-detail{background:transparent;padding:0;border:0}.rw-card .evidence-detail img{width:100%;height:auto}
   .rw-empty{grid-column:1/-1;padding:32px 16px;max-width:560px;margin:auto;text-align:center;color:#b8cabe}.rw-empty h3{color:#e7eee5;font-size:23px;font-weight:500;margin:0 0 10px}.rw-empty p{font-size:13px;line-height:1.7}.rw-empty button{min-height:44px;border:1px solid #aec5ae66;border-radius:8px;padding:10px 14px;margin-top:8px;color:#e4eadd}
   .rw-foot{flex:none;padding:12px 24px;border-top:1px solid #a7c6ba26;background:#15272b}.rw-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rw-tools button{min-height:44px;padding:9px 12px;border:1px solid #aac5b155;border-radius:8px;font-size:12px}.rw-tools button:first-child{background:#c9d9c9;color:#21382e}.rw-tools button:disabled{opacity:.4;cursor:default}.rw-foot p{font-size:10px;line-height:1.6;color:#a7bdb1;margin:9px 0 0}.rw-foot a{color:#c4d8c6}.rw-note-print{white-space:pre-wrap;overflow-wrap:anywhere;border-left:2px solid #a3b09f;padding-left:10px}.rw-print-item{break-inside:avoid;border-top:1px solid #b5c3b4;padding:14px 0}.rw-print-item h2{font-size:18px;margin:0 0 8px}.rw-print-item p{font-size:12px;line-height:1.6}.rw-print-item a{overflow-wrap:anywhere}
-  @media(max-width:760px), (max-width:900px) and (max-height:480px){.rw-dialog{width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.rw-head{padding:calc(10px + env(safe-area-inset-top)) 18px 10px}.rw-head p{font-size:11px}.rw-controls{padding:10px 18px 4px}.rw-scroll{padding:12px 18px 18px}.rw-list{grid-template-columns:1fr}.rw-foot{padding:10px 18px calc(10px + env(safe-area-inset-bottom))}.rw-search input,.rw-filters select,.rw-note{font-size:16px}.rw-card-actions button{flex:1}.rw-card-actions .rw-remove{flex:0}.rw-tools button{flex:1}.rw-tabs{margin-bottom:9px}}
+  @media(max-width:760px), (max-width:1024px) and (max-height:480px){.rw-dialog{width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.rw-head{padding:calc(10px + env(safe-area-inset-top)) 18px 10px}.rw-head p{font-size:11px}.rw-controls{padding:10px 18px 4px}.rw-scroll{padding:12px 18px 18px}.rw-list{grid-template-columns:1fr}.rw-foot{padding:10px 18px calc(10px + env(safe-area-inset-bottom))}.rw-search input,.rw-filters select,.rw-note{font-size:16px}.rw-card-actions button{flex:1}.rw-card-actions .rw-remove{flex:0}.rw-tools button{flex:1}.rw-tabs{margin-bottom:9px}}
   @media(max-height:500px) and (min-width:600px){.rw-dialog{width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}.rw-head{padding:4px 18px}.rw-head p{display:none}.rw-controls{padding:4px 18px;display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}.rw-tabs{margin:0}.rw-filters{grid-column:1/-1;margin:0}.rw-filters label{display:flex;align-items:center;gap:8px;white-space:nowrap}.rw-filters select{margin-top:0}.rw-count{grid-column:1/-1;margin:2px 0}.rw-scroll{padding:8px 18px;min-height:140px}.rw-foot{padding:5px 18px}.rw-foot #rwStorage{display:none}.rw-foot #rwLimits{margin-top:4px;font-size:10px}.rw-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
   /* A common visual hierarchy for the map, place cards and document review. */
   :root{--mint:#a4ebd4;--ink:#eff6f7;--dim:#c1cfd6;--faint:#99acb8;--cy:#9bd9cc;--panel:#101f29fa;--line:#94b1ba35}
@@ -1153,7 +1163,7 @@ if(location.hash.startsWith('#works=')){
   }
   .brief-guide:active:enabled{transform:scale(.99)}
   .brief-disclaimer{font-size:11px;line-height:1.5}
-  @media(min-width:610px) and (max-width:900px) and (max-height:480px){
+  @media(min-width:610px) and (max-width:1024px) and (max-height:480px){
     #briefPanel .brief-scroll{max-width:780px;padding:12px 20px}
     .brief-scroll h1{font-size:26px}.brief-scroll h1 br{display:none}
     .brief-stamp{margin-bottom:6px}
@@ -1227,7 +1237,7 @@ if(location.hash.startsWith('#works=')){
     .read{max-height:calc(100% - 75px)}.read .rb{padding:12px}
   }
   @media(max-width:920px){.bay-nav{display:none}}
-  @media(max-width:760px), (max-width:900px) and (max-height:480px){
+  @media(max-width:760px), (max-width:1024px) and (max-height:480px){
     .msheet{background:#101e29fa}.msbody{overscroll-behavior:contain}
     .msbody:has(.mobile-place){padding:0 17px 16px}
     .mmenu{max-height:calc(100dvh - 86px - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain}
@@ -1254,8 +1264,8 @@ if(location.hash.startsWith('#works=')){
     .mshell.full .mver,.mshell.full .mtop,.mshell.full .mrail,.mshell.full .mleg{visibility:hidden}
   }
   @media(max-width:370px){.mver button,.mver .mbrief{font-size:11px;padding:7px}.quick-pair button{font-size:13px}.context{padding:6px 10px}.read-actions button{font-size:12px}}
-  @media(max-width:760px) and (max-height:670px), (max-width:900px) and (max-height:480px){#mbLoc{display:none}.mrail{gap:4px}}
-  @media(max-width:900px) and (max-height:480px){.mtop{right:calc(min(360px,58vw) + 10px)}.mver{max-width:calc(100vw - min(360px,58vw) - 20px)}.mleg{max-width:calc(100vw - min(360px,58vw) - 80px)}}
+  @media(max-width:760px) and (max-height:670px), (max-width:1024px) and (max-height:480px){#mbLoc{display:none}.mrail{gap:4px}}
+  @media(max-width:1024px) and (max-height:480px){.mtop{right:calc(min(360px,58vw) + 10px)}.mver{max-width:calc(100vw - min(360px,58vw) - 20px)}.mleg{max-width:calc(100vw - min(360px,58vw) - 80px)}}
   @media(max-height:500px){.track-head p,.track-foot span{display:none}.track-head{padding-top:4px}.track-foot{padding:5px var(--pad)}.track-head h2{font-size:18px}.track-foot{justify-content:end}}
   @media print{.report-paper .verify-rule{break-inside:avoid}.report-paper .report-rec{break-inside:avoid}}
   #bayOverview{width:min(900px,94vw);max-width:none;max-height:92dvh;border:1px solid #35505d;border-radius:22px;color:var(--ink);background:#0f202b;overflow:auto;overscroll-behavior:contain;padding:0}
@@ -1279,7 +1289,7 @@ if(location.hash.startsWith('#works=')){
   .report-summary-links{font-size:12px;margin:14px 0;overflow-wrap:anywhere}
   .read .mzone{color:var(--ink)}.mzone span{overflow-wrap:anywhere}.mleg{z-index:5}
   .briefpanel.on~.read{visibility:hidden;pointer-events:none}
-  @media(max-width:760px), (max-width:900px) and (max-height:480px){
+  @media(max-width:760px), (max-width:1024px) and (max-height:480px){
     .report-toolbar>div{justify-content:space-between;width:100%}
     .report-toolbar .workspace-button{padding:6px 8px;font-size:11px;white-space:normal;line-height:1.3}
     .report-toolbar .review-close{min-width:32px}.report-toolbar{padding:6px 9px}
@@ -1291,7 +1301,7 @@ if(location.hash.startsWith('#works=')){
     .overview-info .review-close{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));background:#10212b;color:white;min-width:44px}
     .quick-start{min-height:calc(var(--sh) - 23px)}.context .ctx-top button{font-size:12px}
   }
-  @media(max-width:900px) and (max-height:480px){
+  @media(max-width:1024px) and (max-height:480px){
     #bayOverview[open]{grid-template-columns:1fr 1fr}.overview-info{padding:12px}.overview-map{height:100%;min-height:320px}
     .overview-info .review-close{position:static}.overview-info .eyebrow{font-size:9px}
     .msbody:has(.mobile-place){padding-top:9px}.mver button,.mver .mbrief{font-size:11px;padding:7px}
@@ -1388,7 +1398,7 @@ if(location.hash.startsWith('#works=')){
     .briefnav .bay-nav{display:inline-flex}
     .brand{gap:6px}.brand svg{width:30px}
   }
-  @media(max-width:760px), (max-width:900px) and (max-height:480px){
+  @media(max-width:760px), (max-width:1024px) and (max-height:480px){
     .mtop .mfind,.mtop .mmore,.mver{background:#0c1c27f5;border-color:#a6c7d740}
     .mver{width:min(400px,calc(100vw - 20px));border-radius:14px}
     .mver button,.mver .mbrief{min-height:38px;flex:1 0 auto;padding:6px}
@@ -1397,7 +1407,7 @@ if(location.hash.startsWith('#works=')){
     .mrow:active,.mtop button:active,.mver button:active{background:#234443}
     .mpb .search-label{padding:16px 13px 8px}
   }
-  @media(max-width:350px),(max-width:900px) and (max-height:480px){
+  @media(max-width:350px),(max-width:1024px) and (max-height:480px){
     .mver button,.mver .mbrief{font-size:11px;padding-inline:4px}
   }
   @media(max-width:620px) and (max-height:480px){
@@ -1422,6 +1432,39 @@ if(location.hash.startsWith('#works=')){
   #appUpdate strong{font-size:14px}#appUpdate p{font-size:12px;color:#c0dacf;margin:3px 0 0}
   #appUpdate .workspace-button{min-height:40px}
   @media(max-width:390px){#appUpdate{gap:8px;padding:11px}#appUpdate .workspace-button{padding:8px}}
+  .m-precision{display:none}
+  @media(max-width:760px),(max-width:1024px) and (max-height:480px){
+    #mbX{display:grid;position:absolute;bottom:0;right:51px}
+    .mleg{width:min(230px,calc(100vw - 126px))}
+    .quick-pair{gap:6px;margin:6px 0}.quick-pair button{flex:auto;font-size:clamp(12px,3.35vw,14px);padding:6px 4px}
+    .quick-pair .project-start,#vw-mobile{background:#16413f;color:#b5f6df;border-color:#498179}
+    .mhandle{border:0;padding:0;width:100%;background:transparent}
+    .mhandle i{background:#729091}.mhandle:focus-visible{outline:2px solid var(--cy);outline-offset:-4px}
+    .quick-start .mep{font-size:clamp(11px,3.08vw,12px);line-height:1.48}
+    .mempty .meh{margin:0;font-size:18px}
+  }
+  @media(max-width:760px) and (min-height:481px){
+    .mshell[data-det="0"] #mobileActions{display:none}
+    .mshell[data-det="0"] .m-precision{display:block;color:var(--dim);font-size:11px;margin:3px 0 14px}
+    .mshell[data-det="0"] .msbody:has(.mobile-place) :is(.mobile-place b,.mzone span){font-size:17px}
+    .mshell[data-det="0"] .mzone{margin:0}
+    .mshell[data-det="0"] .mobile-place{margin:0}
+    .mshell[data-det="0"] .meyebrow{margin:0 0 2px}
+    .mshell[data-det="0"] .mobile-place b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  }
+  @media(max-width:1024px) and (max-height:480px){
+    .mshell:has(.quick-start) .msheet{display:none}
+    .mshell:has(.quick-start) :is(.mrail,.mmenu){right:calc(10px + env(safe-area-inset-right))}
+    .mshell:has(.quick-start) .mmenu{width:min(290px,90vw)}
+    .mshell:has(.quick-start) .mtop{right:calc(10px + env(safe-area-inset-right));max-width:410px}
+    .mshell:has(.quick-start) :is(.mtop,.mver,.mleg){left:calc(10px + env(safe-area-inset-left))}
+    .mshell:has(.quick-start) .mver{max-width:calc(100vw - 20px)}
+    .mshell:has(.quick-start) .mleg{max-width:210px}
+    .mshell:not(:has(.quick-start)) .mleg{max-width:calc(100vw - min(360px,58vw) - 128px)}
+    .mshell:not(:has(.quick-start)) .mver button{padding-inline:3px;letter-spacing:-.3px}
+    .mshell:not(:has(.quick-start)) .mver .mbrief{display:none}
+    .mshell:not(:has(.quick-start)) .mlh{gap:3px}
+  }
 </style>
 <style>/* Projects are opt-in. In-stage regional mode. */
 .vw-near{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0}.vw-near button,#vw-open{color:#c9f5d7;background:#124e49;font-size:12px;border-radius:9px;padding:9px;font-weight:650}
@@ -1796,6 +1839,273 @@ body.vg-model .maptools:after{content:"Concept model · Drag to orbit · Scroll 
   #works .vw-opening .vw-message:before{animation:vw-wait-turn .94s linear infinite}
 }
 @keyframes vw-wait-turn{to{transform:rotate(360deg)}}
+
+/* Model gallery. The pictures are small captures of the rendered projects.
+   They are not loaded by the plan or used in the WebGL scene. */
+#works .vw-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 15px}
+#works .vw-list button{position:relative;isolation:isolate;display:flex;align-items:end;justify-content:start;overflow:hidden;min-height:96px;aspect-ratio:1.57;width:100%;padding:10px;border:none;border-radius:14px;box-shadow:0 3px 6px #13302217;color:white;background:#153940}
+#works .vw-list button:after,#works .vw-list img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+#works .vw-list button:after{content:"";background:linear-gradient(0deg,#061f28fa 0%,#09212c99 27%,transparent 65%);border-radius:inherit;box-shadow:inset 0 0 0 1px #112b302a}
+#works .vw-list span{display:flex;align-items:center;gap:6px;letter-spacing:-.25px;font-size:13px;line-height:1.15;text-shadow:0 1px 3px #041718}
+#works .vw-list span svg{flex:none;width:16px;height:16px;color:#bbf9d9}
+#works .vw-max,#works .vw-flight{z-index:3;position:absolute;top:19px;right:18px;width:46px;height:46px;border-radius:13px;color:#f2fffd;background:#07232eed;box-shadow:0 5px 18px #041c2326;border:1px solid #cbdcd940}
+#works .vw-caption{right:74px}
+#works .vw-flight{top:auto;right:auto;bottom:80px;left:18px;width:auto;padding:9px 16px;background:#c4f6dc;color:#092c2b;border:1px solid #d9ffe7;overflow:hidden;letter-spacing:-.1px}
+#works .vw-stage .vw-flight:hover{background:#e6ffe8}
+#works .vw-flight svg{width:16px;fill:currentColor}
+#works .vw-flight i{position:absolute;bottom:0;left:0;right:0;height:3px;background:#087360;transform:scaleX(var(--progress,0));transform-origin:left}
+#works .vw-stage:has(.vw-inspect:not([hidden])) .vw-flight,#works .vw-stage.vw-opening .vw-flight{visibility:hidden}
+#works .vw-stage[data-reel] :is(.vw-layer,.vw-tools,.vw-pins,.vw-options){visibility:hidden;opacity:0;pointer-events:none}
+#works .vw-stage[data-reel] .vw-flight{bottom:22px}
+#works .vw-stage.vw-studio .vw-tools{right:73px}
+#works .vw-sheet{display:none}
+#works .vw-options{z-index:4}
+#works .vw-message:not(:empty){background:#06262beb}
+#works .vw-pins button.vw-trial{font-weight:560}
+#works .vw-opening .vw-message{white-space:normal}
+#vw-marks button:before{content:"";display:inline-block;vertical-align:1px;width:7px;height:7px;border:1px solid #aee5cb;background:#54b8a8;margin-right:6px;transform:rotate(45deg);border-radius:2px}
+#vw-marks button{font-size:11.5px}
+@media(max-width:1070px){
+ #works .vw-caption{right:auto}
+ #works .vw-max{top:12px;right:10px;width:42px;height:42px}
+ #works .vw-stage.vw-studio .vw-tools{right:60px}
+ #works .vw-flight{left:10px;bottom:73px;height:41px;font-size:12px}
+}
+@media(max-width:760px),(max-width:1024px) and (max-height:480px){
+ #works{--l:max(8px,env(safe-area-inset-left));--r:max(8px,env(safe-area-inset-right));--t:calc(8px + env(safe-area-inset-top));--b:env(safe-area-inset-bottom,0px)}
+ #works .vw-stage{min-height:0;container-type:size}
+ #works .vw-stage .vw-switch{left:var(--l);top:var(--t)}
+ #works .vw-stage .vw-caption{top:calc(46px + var(--t));left:var(--l)}
+ #works .vw-stage .vw-max{right:var(--r);top:var(--t);height:40px;width:40px}
+ #works .vw-stage.vw-studio .vw-tools{top:var(--t);right:calc(46px + var(--r));padding:3px}
+ #works .vw-stage .vw-tools{right:var(--r)}
+ #works .vw-stage .vw-layer{left:var(--l)}
+ #works .vw-stage .vw-credit{right:var(--r)}
+ #works .vw-stage .vw-flight{left:var(--l);bottom:68px;border-radius:12px}
+ #works .vw-stage[data-reel] .vw-flight{bottom:22px}
+ #works .vw-info .vw-search{margin:5px 0 10px}
+ #works .vw-info .vw-list{margin:0 0 10px}
+ #works .vw-info .vw-list button{min-height:75px;aspect-ratio:auto;height:clamp(76px,11dvh,125px)}
+ #works[data-selected=coast] .vw-heading small{display:none}
+ #works[data-selected=coast] .vw-heading h2{font-size:22px;margin:4px 0 10px}
+ #works[data-selected=coast] .vw-strip{float:right;border:0;margin:0;padding:0}
+ #works[data-selected=coast] .vw-strip small{display:none}
+ #works:not([data-selected=coast]) .vw-heading,#works .vg-panel h2{touch-action:none;cursor:pointer}
+ #works:not([data-selected=coast]) .vw-sheet{display:flex;float:right;position:sticky;top:0;z-index:3;font-size:12px;color:#084942;border:1px solid #9ec7bc;background:#def4e8;gap:5px;padding:6px 10px;border-radius:12px;min-height:40px}
+ #works .vw-sheet svg{width:15px;height:15px}
+ #works.vw-expanded .vw-sheet svg{transform:rotate(180deg)}
+ #works.vw-expanded :is(.vw-info,.vg-panel){z-index:5;padding:0 16px calc(26px + var(--b))}
+ #works.vw-expanded .vw-strip{float:none;border:0;padding:0;margin-bottom:2px;justify-content:flex-start}
+ #works.vw-expanded .vw-heading{clear:both}
+ #works.vw-expanded .vw-sheet{box-shadow:0 2px 5px #032d3233}
+ #works.vw-expanded .vg-title{min-height:40px}
+ #works:not([data-selected=coast]):not(.vw-expanded) :is(.vw-info,.vg-panel){padding:9px 12px calc(10px + var(--b));overflow:hidden}
+ #works:not([data-selected=coast]):not(.vw-expanded) .vw-info>:not(.vw-heading,.vw-sheet,.vw-nav),
+ #works:not(.vw-expanded) .vg-progress~*,#works:not(.vw-expanded) .vg-title button{display:none}
+ #works:not(.vw-expanded) .vg-title{min-height:14px}
+ #works:not(.vw-expanded) .vg-panel h2{margin:0;font-size:20px;letter-spacing:-.7px}
+ #works:not(.vw-expanded) .vg-caveat{font-size:11px}
+ #works:not(.vw-expanded) .vg-mode{margin-top:6px;padding:2px}
+ #works:not(.vw-expanded) .vg-controls{margin-top:5px}
+ #works:not(.vw-expanded) .vg-progress{margin:6px 0 0}
+ #works:not(.vw-expanded) .vw-heading small{letter-spacing:.9px;font-size:9px;line-height:15px;margin:0;color:#36685c}
+ #works:not(.vw-expanded) .vw-info .vw-heading h2{margin:0;font-size:clamp(16px,4.8vw,21px);letter-spacing:-.65px;line-height:24px;padding:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #works .vw-nav{clear:both}
+ #works:not(.vw-expanded) .vw-nav{padding-top:8px;margin-bottom:0}
+ #works:not(.vw-expanded) .vw-nav button{border-radius:10px}
+ #works .vw-stage.vw-unavailable .vw-message{pointer-events:auto}
+ #works .vw-stage .vw-caption{max-width:calc(100% - 66px)}
+ #works .vw-stage .vw-credit span{max-width:none}
+ #works.vw-full .vw-stage .vw-flight{bottom:calc(68px + var(--b))}
+ #works.vw-full .vw-layer{bottom:calc(20px + var(--b))}
+ #works.vw-full .vw-credit{bottom:var(--b)}
+ #works.vw-full .vg-stamp{bottom:calc(12px + var(--b))}
+}
+@media(max-width:760px) and (min-height:481px),(max-width:567px){
+ #works{grid-template-rows:minmax(0,1fr) min(49%,415px)}
+ #works[data-selected=coast] .vw-info{padding:10px 14px calc(24px + var(--b))}
+ #works[data-selected=coast] .vw-info .twin-entry{margin:8px 0;min-height:52px;padding:8px 12px}
+ #works[data-selected=coast] .vg-links{margin-top:9px}
+ #works[data-selected=coast] .vg-links button{padding:9px 12px}
+ #works:not([data-selected=coast]){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) calc(117px + var(--b))}
+ #works[data-selected=here]{grid-template-rows:minmax(0,1fr) calc(62px + var(--b))}
+ #works.vg-tour:not([data-selected=coast]){grid-template-rows:minmax(0,1fr) calc(191px + var(--b))}
+ #works .vw-stage .vw-tools button{min-height:38px;width:38px}
+ #works .vw-stage .vw-switch button{min-height:34px}
+ #works .vw-options{right:58px}
+ #works .vw-stage.vw-studio .vw-tools button{min-height:34px;width:34px}
+ #works .vw-stage .vw-credit span{font-size:clamp(8px,2.28vw,10px)}
+}
+@media(max-height:480px) and (max-width:1024px) and (min-width:568px){
+ #works:not([data-selected=coast]){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) calc(57px + var(--b))}
+ #works:not([data-selected=coast]):not(.vw-expanded) :is(.vw-info,.vg-panel){padding:7px calc(var(--r) + 4px) 4px calc(var(--l) + 4px);display:flex;align-items:center;gap:8px}
+ #works.vg-tour:not([data-selected=coast]):not(.vw-expanded) .vw-info{display:none}
+ #works:not(.vw-expanded) .vw-sheet{order:3;margin-left:auto}
+ #works:not(.vw-expanded) .vw-info .vw-heading h2{font-size:17px;letter-spacing:-.65px}
+ #works:not(.vw-expanded) .vw-heading{min-width:0}
+ #works:not(.vw-expanded) .vw-nav{margin:0;display:flex;clear:none;gap:5px;padding:0}
+ #works:not(.vw-expanded) .vw-nav span{display:none}
+ #works:not(.vw-expanded) .vw-nav button{width:40px;min-height:40px;justify-content:center}
+ #works:not(.vw-expanded) .vg-panel h2{font-size:16px}
+ #works:not(.vw-expanded) .vg-panel :is(.vg-title,.vg-progress,.vg-mode){display:none}
+ #works:not(.vw-expanded) .vg-panel .vg-caveat{max-width:150px;line-height:1.25}
+ #works:not(.vw-expanded) .vg-controls{margin:0;gap:3px}
+ #works:not(.vw-expanded) .vg-controls button{white-space:nowrap;min-width:38px;min-height:40px;padding:5px;font-size:12px}
+ #works.vw-expanded :is(.vw-info,.vg-panel){right:0;top:0;left:auto;max-height:none;width:min(420px,68vw);border-radius:16px 0 0 16px;padding-right:calc(var(--r) + 8px)}
+ #works[data-selected=coast] .vw-info{padding-right:var(--r)}
+ #works[data-selected=coast] .vw-list span{font-size:11px}
+ #works[data-selected=coast] .vw-list button{padding:7px}
+ #works[data-selected=coast] .vw-list svg{display:none}
+ #works .vw-stage .vw-flight{bottom:64px}
+}
+@media(max-width:365px){
+ #works .vw-stage .vw-switch button{padding-inline:6px}
+ #works .vw-stage.vw-studio .vw-switch button{padding-inline:5px}
+ #works .vw-info .vw-list span{font-size:12px}
+ #works .vw-info .vw-list button{padding:7px}
+ #works .vw-info .vw-list{gap:6px}
+ #works:not(.vw-expanded) .vw-heading small{font-size:8px;letter-spacing:.38px}
+ #works:not(.vw-expanded) .vw-sheet{padding-inline:7px;font-size:11px}
+}
+@container (max-height:415px){
+ #works .vw-stage:not(.vw-studio) .vw-tools :is([data-do=plus],[data-do=minus]){display:none}
+ #works .vw-stage:not(.vw-studio) .vw-tools button{width:33px;min-height:33px}
+}
+@container (max-height:330px){
+ #works .vw-stage:not(.vw-studio) .vw-tools{top:51%;padding:2px}
+ #works .vw-stage:not(.vw-studio) .vw-tools button{width:31px;min-height:30px}
+ #works .vw-stage:not(.vw-studio) .vw-tools [data-do=orbit]{display:none}
+}
+#works.vw-full{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+#works.vw-full :is(.vw-info,.vg-panel){display:none!important}
+#works.vw-full .vw-pins{visibility:hidden}
+#works.vw-full .vw-stage:has(.vw-inspect:not([hidden])) .vw-pins{visibility:visible}
+@media(prefers-reduced-motion:no-preference){
+ #works .vw-list img{transition:transform .48s cubic-bezier(.17,.85,.3,1)}
+ #works .vw-list button:is(:hover,:focus-visible) img{transform:scale(1.085)}
+ #works .vw-list button{animation:vw-enter .42s cubic-bezier(.18,.82,.2,1) backwards}
+ #works .vw-list button:nth-child(2){animation-delay:.04s}
+ #works .vw-list button:nth-child(3){animation-delay:.08s}
+ #works .vw-list button:nth-child(4){animation-delay:.12s}
+ #works.vw-expanded :is(.vg-panel,.vw-info),#works .vw-nav,#works .vw-heading,#works .vg-panel h2{animation:vw-enter .29s cubic-bezier(.18,.82,.22,1)}
+ #works .vw-nav button,#works .vw-flight{transition:color .2s,background .2s,transform .2s}
+ #works :is(.vw-nav button,.vw-flight,.vw-list button):active{transform:scale(.97)}
+ #works .vw-tools,#works .vw-pins,#works .vw-layer{transition:opacity .25s}
+ @keyframes vw-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+}
+
+
+@media(max-width:366px){
+ #works .vw-stage.vw-studio .vw-tools{top:calc(48px + var(--t));right:var(--r)}
+}
+@media(max-width:760px),(max-width:1024px) and (max-height:480px){
+ #works .vw-stage .vw-flight{top:auto;bottom:74px}
+ #works .vw-stage[data-reel] .vw-flight{bottom:calc(23px + var(--b))}
+ #works .vw-stage .vw-switch button,#works .vw-nav button{touch-action:manipulation}
+ #works .vw-switch button[data-do=x]:focus-visible{outline-width:2px;outline-color:#9bdec7}
+ #works .vw-stage.vw-studio .vw-switch{max-width:calc(100% - 108px)}
+}
+@media (max-width:1024px) and (max-height:480px){
+ #works .vw-stage .vw-flight{bottom:70px}
+ #works .vw-stage.vw-studio .vg-stamp{left:var(--l);right:var(--r)}
+}
+#works .vw-stage .vw-flight[aria-pressed=true]{color:white;background:#0b2937e8}
+#works .vw-stage .vw-flight i{background:#88e4be}
+#works .vw-stage .vw-flight[aria-pressed=false] i{display:none}
+
+
+#works .vw-grip{display:none}
+@media(max-width:760px),(max-width:1024px) and (max-height:480px){
+ #works:not([data-selected=coast]) .vw-grip{display:flex;float:right;align-items:center;justify-content:space-between}
+ #works:not([data-selected=coast]):not(.vw-expanded) .vw-info>.vw-grip{display:flex}
+ #works:not(.vw-expanded) [data-do=more]{display:none}
+ #works.vw-expanded .vw-grip{position:sticky;float:none;z-index:4;top:0;background:#fafbf6f7;backdrop-filter:blur(12px);padding:6px 0 7px;border-bottom:1px solid #d7e3d8;margin-bottom:5px}
+ #works.vw-expanded [data-do=more]{color:#235653;gap:7px;font-size:13px}
+ #works.vw-expanded [data-do=more]:before{content:"";width:8px;height:8px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:translateY(2px) rotate(-45deg)}
+ #works.vw-reading [data-do=more]:before{transform:translateY(-2px) rotate(135deg)}
+ #works.vw-expanded .vw-sheet{position:static}
+ #works.vw-expanded :is(.vg-panel,.vw-info){position:relative;inset:auto;width:auto;height:auto;max-height:none;padding-top:0;box-shadow:0 -4px 14px #10283218;border-radius:0;scroll-padding-top:62px}
+ #works.vw-expanded .vw-flight{display:none}
+ #works.vw-expanded .vw-strip{position:absolute;right:15px;top:64px}
+ #works.vw-expanded .vw-heading h2{padding-right:18px}
+ #works.vw-expanded .vw-nav{margin-bottom:6px}
+ #works.vw-expanded .vg-title .vw-sheet{display:none}
+ #works.vw-reading :is(.vg-panel,.vw-info){position:absolute;inset:0;padding-top:env(safe-area-inset-top)}
+ #works.vw-reading .vw-strip{top:calc(env(safe-area-inset-top) + 64px)}
+ #works.vw-reading .vw-stage{visibility:hidden}
+ #works [data-do=sheet]{user-select:none}
+}
+@media(max-width:760px) and (min-height:481px),(max-width:567px){
+ #works.vw-expanded:not([data-selected=coast]){grid-template-rows:minmax(0,1fr) 50%}
+ #works.vw-expanded:not([data-selected=coast]) .vw-stage.vw-studio .vw-tools{right:calc(46px + var(--r));top:var(--t)}
+}
+@media(max-height:480px) and (max-width:1024px) and (min-width:568px){
+ #works.vw-expanded:not([data-selected=coast]){grid-template-columns:minmax(0,1fr) min(360px,48%);grid-template-rows:minmax(0,1fr)}
+ #works:not(.vw-expanded) .vw-grip{order:3;margin-left:auto}
+ #works.vw-expanded .vw-info,#works.vw-expanded .vg-panel{padding:0 12px calc(20px + var(--b))}
+ #works.vw-expanded .vw-strip{right:8px}
+ #works:not(.vw-expanded) .vw-nav button{gap:0}
+ #works.vw-expanded .vw-stage .vw-switch button,#works[data-selected=coast] .vw-stage .vw-switch button{padding:5px;font-size:11px}
+ #works:not(.vw-expanded) .vw-info .vw-heading{flex:1}
+ #works.vw-reading :is(.vg-panel,.vw-info){padding-inline:calc(max(var(--l),var(--r)) + 8px)}
+}
+@media(max-width:366px){
+ #works.vw-expanded:not([data-selected=coast]) .vw-stage.vw-studio .vw-tools{top:calc(48px + var(--t));right:var(--r)}
+}
+@container (max-width:355px){
+ #works .vw-stage.vw-studio .vw-tools{top:calc(48px + var(--t));right:var(--r)}
+ #works .vw-stage .vw-switch button{padding-inline:6px;font-size:11px}
+}
+
+
+@media(max-width:760px),(max-width:1024px) and (max-height:480px){
+ #works.vw-expanded .vw-strip small{display:none}
+ #works.vw-expanded .vw-heading small{display:block;max-width:calc(100% - 44px)}
+ #works.vw-expanded:not(.vw-reading) :is(.vw-info,.vg-panel){padding-left:14px;padding-right:14px}
+ #works.vw-expanded .vw-stage{--r:8px;--b:0px}
+ #works.vw-expanded .vw-heading h2{font-size:clamp(19px,5.45vw,24px);letter-spacing:-.8px}
+ #works.vw-expanded .vw-info .vw-view{position:relative}
+ #works.vw-expanded .vw-view button{scroll-margin-top:64px}
+ #works.vw-full .vw-stage .vw-tools{max-height:none}
+}
+@media(max-width:1024px) and (max-height:480px) and (min-width:568px){
+ #works.vw-expanded .vw-info .vw-heading h2{font-size:20px}
+ #works.vw-expanded :is(.vw-info,.vg-panel):not([hidden]){padding-right:calc(10px + env(safe-area-inset-right))}
+ #works.vw-expanded:not(.vw-reading) .vw-heading small{letter-spacing:.7px;font-size:9px}
+ #works.vw-expanded .vw-nav button{gap:4px}
+ #works.vw-expanded .vw-info .vw-strip{right:calc(8px + env(safe-area-inset-right))}
+ #works[data-selected=coast] .vw-info .vw-strip small{display:none}
+ #works[data-selected=coast] .vw-stage{--r:7px}
+ #works[data-selected=coast] .vw-info .vw-heading h2{font-size:18px}
+}
+@container(max-width:400px){
+ #works .vw-stage .vw-layer{width:calc(100% - 80px);bottom:21px;left:var(--l,8px);padding:2px}
+ #works .vw-stage .vw-layer button{font-size:11px;min-height:32px;padding:5px}
+ #works .vw-stage .vw-credit{gap:9px;bottom:0}
+ #works .vw-stage .vw-credit span{font-size:clamp(7px,2.38cqw,9px);line-height:1.15;padding:3px}
+ #works.vw-full .vw-stage .vw-layer{bottom:calc(21px + var(--b))}
+ #works.vw-full .vw-stage .vw-credit{bottom:var(--b)}
+}
+@container(max-width:339px){
+ #works .vw-stage .vw-switch button{padding:6px;font-size:10px}
+ #works .vw-stage .vw-caption{font-size:9px}
+ #works .vw-stage .vw-tools [data-do=orbit]{display:none}
+ #works .vw-stage .vg-stamp{gap:3px;left:8px;right:8px;font-size:10px}
+ #works .vw-stage .vg-stamp b{font-size:14px}
+ #works .vw-stage .vg-stamp button{font-size:11px;padding:6px}
+ #works .vw-stage .vg-stamp [data-guide=detail] svg{display:none}
+}
+#works.vw-full[data-selected=coast] .vw-pins,#works.vw-full.vg-tour .vw-pins,#works.vw-full[data-selected=here] .vw-pins{visibility:visible}
+@media(min-width:1025px),(min-width:761px) and (min-height:481px){
+ body.vw-on:has(#works.vw-full) :is(header,footer){display:none}
+}
+
+
+#works .vw-stage .vw-flight[aria-pressed=true]:hover{color:white;background:#0b2937e8}
+@media(max-width:760px) and (min-height:481px){
+ .mshell[data-det="0"] .m-precision~.limits{display:none}
+}
+
 </style>
 </head>
 <body class="loading">
@@ -1863,7 +2173,7 @@ body.vg-model .maptools:after{content:"Concept model · Drag to orbit · Scroll 
     <input id="satMix" aria-label="Satellite opacity" type="range" min="0" max="100" value="0" oninput="setMix(this.value/100)">
     <b id="satPct">0%</b>
   </div>
-  <button id="vw-open" onclick="toggleWorks()" title="Explore this location in three dimensions" aria-pressed="false">3D map</button>
+  <button id="vw-open" onclick="toggleWorks()" title="Explore the project models and guided tours" aria-pressed="false">3D projects</button>
 </nav>
 </header>
 
@@ -1897,7 +2207,7 @@ body.vg-model .maptools:after{content:"Concept model · Drag to orbit · Scroll 
       <div class="brief-guides">
         <button class="brief-guide vw-call" onclick="openWorks()">
           <span class="guide-copy"><strong>Explore in 3D <i aria-hidden="true">↗</i></strong>
-            <small>Guided tours and<br>illustrative models</small></span>
+            <small>Flyover, station,<br>ropeway &amp; airport</small></span>
           <span class="guide-art" aria-hidden="true">
             <svg viewBox="0 0 128 100" preserveAspectRatio="xMaxYMax meet" fill="none">
               <circle cx="89" cy="31" r="17" fill="#ffcf88"/>
@@ -2179,7 +2489,7 @@ body.vg-model .maptools:after{content:"Concept model · Drag to orbit · Scroll 
     <div class="mver">
       <button id="mvD" onclick="setVersion('draft')" data-i18n="Draft 2021">Draft 2021</button>
       <button id="mvF" onclick="setVersion('final')" data-i18n="Final 2026">Final 2026</button>
-      <button id="mvC" onclick="toggleCmp()" data-i18n="Compare">Compare</button><button id="vw-mobile" onclick="toggleWorks()" aria-label="Explore this location in 3D">3D</button><button class="mbrief" onclick="toggleBrief(true)">Briefing ↗</button>
+      <button id="mvC" onclick="toggleCmp()" data-i18n="Compare">Compare</button><button id="vw-mobile" onclick="toggleWorks()" aria-label="Explore in 3D">3D</button><button class="mbrief" onclick="toggleBrief(true)">Briefing ↗</button>
     </div>
 
     <div class="mmenu" id="mmenu">
@@ -2246,7 +2556,7 @@ body.vg-model .maptools:after{content:"Concept model · Drag to orbit · Scroll 
     <div class="mtoast" id="mtoast"></div>
 
     <div class="msheet" id="msheet">
-      <div class="mhandle" id="mhandle"><i></i></div>
+      <button class="mhandle" aria-controls="msbody" aria-label="Expand panel" id="mhandle"><i></i></button>
       <div class="msbody" id="msbody"></div><div id="mobileActions" class="read-actions" hidden></div>
     </div>
   </div>
@@ -2260,6 +2570,7 @@ body.vg-model .maptools:after{content:"Concept model · Drag to orbit · Scroll 
     <div id="fastEntry" class="fast-entry" hidden>
       <button type="button" class="workspace-button" onclick="openTracker()">Notices ↗</button>
       <a href="../vmrda-coast/#madhurawada&amp;view=timeline">Satellite dates ↗</a>
+      <a id="fastProjects" href="./index.html#works=coast">3D projects ↗</a>
       <a id="fastBay" href="./index.html#works=bay">Bay Tech City 3D ↗</a>
     </div>
     <button class="workspace-button" style="margin-top:14px" onclick="retrySheet()">Retry map</button>
@@ -2425,7 +2736,7 @@ var RULEKEY={
 var PLACES=[];
 /* One breakpoint decides which of the two shells is live. Everything below it
    is the phone layout; nothing above it changed. */
-var MOBILE=matchMedia("(max-width:760px), (max-width:900px) and (max-height:480px)").matches;
+var MOBILE=matchMedia("(max-width:760px), (max-width:1024px) and (max-height:480px)").matches;
 var NDRY=73;
 fetch("places.json").then(function(r){return r.json()}).then(function(j){PLACES=j}).catch(function(){PLACES=[]}).finally(function(){
   awaitingPlaces=false;refreshStops();
@@ -2631,8 +2942,24 @@ var sat=new Image(), satReady=false, satMix=0, satAff=null;
 sat.onload=function(){ satReady=true; buildSatAffine(); draw(); };
 // Keep the basemap off the critical path of ordinary 2D visits.
 function loadMosaic(){
-  if(!sat.src)sat.src="basemap.jpg";
+  if(!sat.src){sat.fetchPriority="low";sat.src="basemap.jpg"}
 }
+// Leave the connection free for a quick jump from the plan to a project.
+// On a direct 3D link the first return starts the sheet from scratch.
+// On subsequent returns the existing sheet needs its preload rescheduled.
+let layerTimer;
+function schedulePlanLayers(){
+  clearTimeout(layerTimer);
+  if(!mapLoaded||document.body.classList.contains("vw-on"))return;
+  const net=navigator.connection;
+  const mobile=MOBILE||matchMedia("(pointer:coarse)").matches;
+  const slow=net?.saveData||/^(slow-2g|2g|3g)$/.test(net?.effectiveType)||net?.downlink<4;
+  layerTimer=setTimeout(()=>{
+    if(!mapLoaded||document.body.classList.contains("vw-on"))return;
+    loadOther();loadMosaic();
+  },mobile||slow?4500:1500);
+}
+window.addEventListener("vmr-plan-visible",schedulePlanLayers);
 
 
 /* The plan sheet is rotated 34.4 degrees off north; the satellite mosaic is a
@@ -2878,7 +3205,7 @@ async function loadImg(im,src,onp=()=>{}){
         // On a first visit the worker may only start after these transfers.
         if(!navigator.serviceWorker?.controller&&window.isSecureContext){
           try{
-            caches.open("vmr-assets-4683126950").then(c=>
+            caches.open("vmr-assets-62268675f6").then(c=>
               c.put(new URL(src,location.href),new Response(blob))).catch(()=>{});
           }catch{} // Storage may be disabled. The decoded sheet still works.
         }
@@ -2948,6 +3275,7 @@ function startSheet(){
     const target=new URL(location.href);target.hash='works=bay';
     target.pathname=target.pathname.endsWith('/')?target.pathname+'index.html':target.pathname.replace(/index\.html$/,'');
     document.getElementById('fastBay').href=target.href;
+    target.hash='works=coast';document.getElementById('fastProjects').href=target.href;
   },3200);
   const bootHintTimer=setTimeout(function(){
     const hint=document.getElementById("bootHint");
@@ -2967,7 +3295,8 @@ function startSheet(){
     idx.drawImage(zone,0,0,idc.width,idc.height);
     measureContent();
     buildRasterAffines();
-    ready=1; resize(); reset(true); loadMosaic();
+    ready=1; resize(); reset(true);
+    // Optional images wait until the first plan is usable.
     document.querySelector("header").inert=false;
     document.getElementById("boot").classList.add("off");
     document.getElementById("boot").inert=true;
@@ -2980,7 +3309,7 @@ function startSheet(){
     applyLang();
     if(MOBILE) mBoot();
     loadTiles(VERSIONS[VER]);
-    loadOther();
+    // finishSheet schedules the other version after restoring any shared reading.
     // The reading is restored after the tile transform is available.
   }).catch(function(){
     clearTimeout(bootHintTimer);
@@ -3015,8 +3344,8 @@ addEventListener("orientationchange",function(){setTimeout(function(){
   resize();
   if(MOBILE&&LAST&&mapLoaded&&MS.det===1&&!immOn()){
     const q=ll2px(...LAST.ll);
-    goal.x=(stage.clientWidth-(mLand()?document.getElementById("msheet").offsetWidth:0))/2-q[0]*goal.s;
-    goal.y=stage.clientHeight*(mLand()?.55:.285)-q[1]*goal.s;
+    goal.x=(stage.clientWidth-(mLand()?Math.min(360,stage.clientWidth*.58):0))/2-q[0]*goal.s;
+    goal.y=stage.clientHeight*(mLand()?.55:.32)-q[1]*goal.s;
     mEnsure(...q);clamp();
   }
 },260)});
@@ -3514,6 +3843,7 @@ function drawCompare(x,y,dw,dh,w,h){
 
 function toggleCmp(){
   if(!cmp && !(OTHER.img && othAff)){
+    if(mapLoaded)loadOther();
     if(MOBILE) mToast("The other plan is still loading");
     return;
   }
@@ -3565,8 +3895,11 @@ function toggleTanks(){
    about one point. That comparison is the thing neither VMRDA's viewer nor any
    other reading of these sheets can do. */
 var OTHER={img:null, ctx:null, geo:null, lookup:null, ver:null};
+let otherRequest=-1;
 function loadOther(){
   const request=sheetRequest;
+  if(otherRequest===request)return;
+  otherRequest=request;
   var ov = VER==="draft" ? "final" : "draft";
   var V=VERSIONS[ov];
   /* Drop the old one first. During a switch the previous OTHER is the version
@@ -3591,6 +3924,7 @@ function loadOther(){
       identifyAt(q[0],q[1],LAST.title);
     }
   };
+  im.onerror=function(){if(otherRequest===request)otherRequest=-1};
   im.fetchPriority="low";im.src=V.zones;
 }
 function zoneAtLL(o, lon, lat){
@@ -3719,6 +4053,7 @@ function pickZone(i){
 var RELOC=null, PENDVIEW=null, sheetRequest=0;
 function finishSheet(){
   mapLoaded=true;refreshStops();doReloc();restoreReading();window.vmrReady?.();
+  schedulePlanLayers();
   if(document.activeElement===searchBox)findPlace();
   if(document.activeElement===document.getElementById("mq"))mFind();
 }
@@ -3951,6 +4286,7 @@ function identify(cx,cy,title,chosen){
   var hit=pr.hit;
   var ll=GEO?px2ll(ix,iy):null;
   if(ll){focusLL=ll;focusPulse=REDUCED_MOTION.matches?0:1}
+  if(ll&&!OTHER.ctx)loadOther();
   var oq=(ll&&OTHER.ctx)?zoneAtLL(OTHER,ll[0],ll[1]):null;
   var oz=oq?oq.name:null;
   var mine=hit?hit.name:"no zone colour";
@@ -4201,7 +4537,7 @@ function findPlace(){
 }
 const searchBox=document.getElementById("q");
 function showShortcuts(box,mobile){
-  const items=[{bay:true,n:"Bay Tech City",t:"Guided map"},...["Gajuwaka","MVP Colony","Madhurawada"].map(lookupPlace).filter(Boolean)];
+  const items=[{bay:true,n:"Bay Tech City",t:"Guided map"},...["Gajuwaka","MVP Colony","Madhurawada"].map(lookupPlace).filter(Boolean),...vizagMatches("3d").filter(p=>p.t==="3D project")];
   if(mobile){
     mhits=items;
     box.innerHTML='<div class="search-label">Quick access</div>'+items.map((p,i)=>
@@ -4806,7 +5142,7 @@ var MS={det:0, drag:false, y0:0, h0:0, moved:0};
 
 function mDet(){
   var H=stage.getBoundingClientRect().height;
-  return [Math.min(198,Math.round(H*0.25)), Math.round(H*0.57), Math.round(H*0.90)];
+  return [Math.min(160,Math.max(145,Math.round(H*0.23))), Math.round(H*0.46), Math.round(H*0.90)];
 }
 function mSetH(h){
   var sh=document.getElementById("msheet"), sl=document.getElementById("mshell");
@@ -4816,10 +5152,14 @@ function mSetH(h){
 }
 /* Turned sideways the sheet stops being a sheet: it is a fixed side panel, so
    there is nothing to snap and nothing to stand down for. */
-function mLand(){ return matchMedia("(max-width:900px) and (max-height:480px)").matches }
+function mLand(){ return matchMedia("(max-width:1024px) and (max-height:480px)").matches }
 function mSnap(i){
   if(!document.getElementById("msheet")) return;
   MS.det=Math.max(0,Math.min(2,i));
+  const shell=document.getElementById("mshell"),handle=document.getElementById("mhandle");
+  shell.dataset.det=MS.det;
+  handle.setAttribute("aria-label",["Expand panel","Expand panel fully","Collapse panel"][MS.det]);
+  if(!MS.det)document.getElementById("msbody").scrollTop=0;
   if(mLand()){
     document.getElementById("mshell").classList.remove("full");
     return;
@@ -4848,11 +5188,17 @@ function mSnap(i){
   function up(){
     if(!MS.drag) return;
     MS.drag=false; sh.style.transition="";
-    if(MS.moved<6){ mSnap((MS.det+1)%3); return }   /* a tap cycles */
+    if(MS.moved<6){mSnap(MS.det);return}
     var h=sh.getBoundingClientRect().height, d=mDet(), bi=0, bv=1e9;
     d.forEach(function(v,i){ var q=Math.abs(v-h); if(q<bv){bv=q;bi=i} });
     mSnap(bi);
   }
+  // Resize on click, not pointerup. Moving the handle under the pointer
+  // can send the synthetic tap to the newly exposed map controls.
+  hd.addEventListener("click",e=>{
+    if(!e.detail||MS.moved<6)mSnap((MS.det+1)%3);
+    MS.moved=0;
+  });
   hd.addEventListener("pointerup",up);
   hd.addEventListener("pointercancel",up);
 })();
@@ -4863,7 +5209,7 @@ function mEnsure(ix,iy){
   var r=stage.getBoundingClientRect();
   if(mLand()){
     /* the panel takes the right edge, so the free map is a column not a strip */
-    var sw=document.getElementById("msheet").getBoundingClientRect().width;
+    var sw=Math.min(360,r.width*.58);
     var vis=r.width-sw, x=goal.x+ix*goal.s, y=goal.y+iy*goal.s;
     if(vis<120) return;
     if(x>vis-30 || x<30) goal.x += vis*0.5 - x;
@@ -4889,7 +5235,7 @@ function mEmpty(){
         'with <b>different legends</b>, so a change of colour is not by itself a '+
         'change of zoning. Tap a point and the panel compares what each plan '+
         'shows there.</div>'
-      : '<div class="quick-start"><div class="meh">Explore Vizag’s master plan</div><div class="quick-pair"><button data-start-bay onclick="visitRecord(\'bay\')">Bay Tech City →</button><button onclick="openTracker()">Notices ↗</button></div><div class="mep">Tap the map for a reading · ±200 m placement<br>43% median area error</div></div>')+
+      : '<div class="quick-start"><div class="meh">Explore Vizag’s master plan</div><div class="quick-pair"><button data-start-bay onclick="visitRecord(\'bay\')">Bay Tech City</button><button onclick="openTracker()">Notices</button><button class="project-start" onclick="openWorks()">3D projects</button></div><div class="mep">Tap the map for a reading<br>±200 m placement · 43% median area error</div></div>')+
     '<button class="mbtn pri" onclick="mLocate()">'+t("Use where I am")+'</button>'+
     '<button class="mbtn" onclick="mPane(\'msearchp\',1)">'+t("Find a village or town")+'</button>'+
     '<div class="mprov">'+VERSIONS[VER].note+' Zones read back from the published '+
@@ -4900,7 +5246,7 @@ function mEmpty(){
 
 function mAnswer(res){
   var b=document.getElementById("msbody"); if(!b) return;
-  var h='<div class="mobile-place"><b>'+esc(res.title?placeLabel(res.title):"Selected point")+'</b><button aria-label="Close reading" onclick="closeRead();draw()">×</button></div>'+readTop(res)+readContent(res);
+  var h='<div class="mobile-place"><b>'+esc(res.title?placeLabel(res.title):"Selected point")+'</b><button aria-label="Close reading" onclick="closeRead();draw()">×</button></div>'+readTop(res)+'<div class="m-precision">±200 m placement · 43% median area error</div>'+readContent(res);
   var actions=document.getElementById("mobileActions");
   actions.innerHTML=readActions();actions.hidden=false;
   if(res.ll) h+='<a class="mmaps" href="https://www.google.com/maps/@'+
@@ -5113,7 +5459,7 @@ function mBoot(){
   mZones(); mLegend(); mEmpty(); mSnap(0);
 }
 addEventListener("resize", function(){
-  var m=matchMedia("(max-width:760px), (max-width:900px) and (max-height:480px)").matches;
+  var m=matchMedia("(max-width:760px), (max-width:1024px) and (max-height:480px)").matches;
   if(m!==MOBILE){
     MOBILE=m;if(m)mBoot();
     if(LAST){if(m)mAnswer(LAST);else renderRead(LAST)}
@@ -5233,8 +5579,8 @@ function flyToReading(lo,la,title,mpp){
   // A shared desktop scale may be outside the phone's zoom range. Frame
   // the ground point at the actual scale and keep it above the answer sheet.
   const fit=fitScale(),land=MOBILE&&mLand();
-  const right=land?document.getElementById("msheet").offsetWidth:0;
-  const cx=left+(r.width-left-right)/2,cy=r.height*(MOBILE?(land?.55:.285):.48);
+  const right=land?Math.min(360,stage.clientWidth*.58):0;
+  const cx=left+(r.width-left-right)/2,cy=r.height*(MOBILE?(land?.55:.32):.48);
   goal.s=Math.min(fit*60,Math.max(fit*.85,mpp?GEO.s/mpp:fit*13));
   for(let step=0;step<5;step++){
     goal.x=cx-q[0]*goal.s;
@@ -5586,6 +5932,7 @@ let fadeFrame=0;
 function setMix(value,animate=false){
   cancelAnimationFrame(fadeFrame);
   if(!satReady&&value>0){
+    loadMosaic();
     announce("Satellite imagery is unavailable or still loading.");
     if(MOBILE)mToast("Imagery unavailable or still loading");
     value=0;
@@ -5633,6 +5980,7 @@ function fitBay(){
 }
 function overview(){
   if(!bayPlaces.every(lookupPlace)){openTracker("Bay Tech City");return}
+  loadMosaic();
   const buttons=bayPlaces.map((name,i)=>'<button data-bay="'+i+'" aria-label="Read '+esc(placeLabel(name))+'"><b>'+(i+1)+'</b></button>');
   const el=document.getElementById("bayMap");el.querySelectorAll("button").forEach(b=>b.remove());
   el.insertAdjacentHTML("beforeend",buttons.join(""));
@@ -6228,6 +6576,10 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
  });
  window.vmrMarks=function(){
    marks.hidden=!annotations||!mapLoaded||expanded||!!LAST||immOn()||meas.on||cmp||mode!=='plan'||showTanks||!!isoZone;
+   if(!expanded){
+     const label=LAST?'3D map':'3D projects';
+     if(button.textContent!==label)button.textContent=label;
+   }
    if(marks.hidden)return;
    const width=stage.clientWidth,height=stage.clientHeight,phone=MOBILE;
    const narrow=phone&&!mLand(),foot=phone?height-(narrow?mDet()[0]:0)-75:height-56;
@@ -6274,7 +6626,7 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
    expanded=on;host.hidden=!on;
    document.body.classList.toggle('vw-on',on);
    button.setAttribute('aria-pressed',String(on));
-   button.textContent=on?'2D plan':'3D map';
+   button.textContent=on?'2D plan':LAST?'3D map':'3D projects';
    document.getElementById('cv').setAttribute('aria-hidden',String(on));
    if(ready)vmrMarks();
    mobile?.setAttribute('aria-pressed',String(on));
@@ -6376,8 +6728,9 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
    const seq=++token;
    try{
     if(!work){
+     warmWorks(id,!sheetStarted||!satReady);
      opening?.abort();opening=new AbortController();loading(id);
-     const src='./works/explorer.js?v=4683126950'+(attempt?'&retry='+attempt:'');
+     const src='./works/explorer.js?v=62268675f6'+(attempt?'&retry='+attempt:'');
      const m=await waitFor3D(import(src),opening.signal);
      if(seq!==token||!expanded)return;
      opening=null;
@@ -6396,12 +6749,12 @@ if(!MOBILE&&!location.hash)toggleBrief(true);
    }
  };
  window.addEventListener('keydown',e=>{
-   if(expanded&&e.key==='Escape'&&e.target===document.body){e.preventDefault();e.stopImmediatePropagation();back()}
+   if(expanded&&e.key==='Escape'&&e.target===document.body){e.preventDefault();e.stopImmediatePropagation();if(!work?.dismiss())back()}
  },true);
  // Search results can be removed before the click bubbles. Keep the event
  // in this map even if the original target no longer has a #works ancestor.
  host.addEventListener('click',e=>e.stopPropagation());
- host.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();back()}e.stopPropagation()});
+ host.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();if(!work?.dismiss())back()}e.stopPropagation()});
  // Reports snapshot the 2D reading synchronously. Resolve the 3D target
  // first, including an inspected point, or decline to use an old reading.
  window.queueTourBrief=question=>{

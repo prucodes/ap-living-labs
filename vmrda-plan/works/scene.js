@@ -1,7 +1,7 @@
-import * as T from './three-160.js?v=4683126950';
-import {ground} from './ground.js?v=4683126950';
-import {city,makeContext} from './streets.js?v=4683126950';
-import {contextWindow} from './coverage.js?v=4683126950';
+import * as T from './three-160.js?v=62268675f6';
+import {ground} from './ground.js?v=62268675f6';
+import {city,makeContext} from './streets.js?v=62268675f6';
+import {contextWindow} from './coverage.js?v=62268675f6';
 const rad=Math.PI/180,clamp=T.MathUtils.clamp,lerp=T.MathUtils.lerp;
 // A rejected or hung module request can live in the document's module
 // registry. A new URL on a second attempt gives Retry a real network path.
@@ -16,6 +16,14 @@ async function loadModule(name){
  loaded.set(name,mod);return mod;
 }
 const marks={port:['Deck concrete',1,13.3,0],hill:['Drive power',-31,11,0],rail:['Steel supply',0,19,0],air:['Grid demand',25,28,-54]};
+// Directed shots in local model space. Each stop targets an actual detail
+// of the illustration, never a surveyed point. x, y, z, distance, yaw, tilt.
+const angles={
+ rail:[[34,13,-10,262,139,21],[86,20,-33,94,114,12],[51,16,-16,179,83,24],[4,9,0,330,100,47]],
+ hill:[[-34,9,0,99,-47,23],[-24,10,0,60,-17,14],[7,13,0,62,-36,15],[27,16,0,109,-70,21]],
+ air:[[15,15,-70,403,175,25],[28,19,-131,168,193,15],[18,22,-86,248,216,29],[4,9,-23,466,195,57]],
+ port:[[20,11,0,186,71,25],[14,13,0,88,78,12],[0,9,4,80,42,17],[-10,7,1,152,19,46]]
+};
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
 const plane=(lo,la)=>[(lo-83.399)*105900,(17.829-la)*110650];
 const coordinate=(x,z)=>[83.399+x/105900,17.829-z/110650];
@@ -34,16 +42,24 @@ export async function engine(host,sites,sheet,act,stopSignal){
  const mobile=innerWidth<800||navigator.maxTouchPoints>0&&Math.min(innerWidth,innerHeight)<768;
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:!mobile,powerPreference:'high-performance'});
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.5,180000);
- // Optional height estimates must never block the street layer.
- const source=new AbortController(),limit=setTimeout(()=>source.abort(),16000);
- const cancelEstimates=()=>source.abort();
- stopSignal.addEventListener('abort',cancelEstimates,{once:true});
- const estimates=fetch(new URL('vizag-heights.json',import.meta.url),{signal:source.signal,priority:'low'})
-   .then(r=>r.ok?r.json():{}).catch(()=>({})).finally(()=>{
-     clearTimeout(limit);stopSignal.removeEventListener('abort',cancelEstimates);
-   });
+ // Load the selected object alongside the small regional preview. Its
+ // surroundings will refine independently once that object is visible.
+ const first=host.closest('#works')?.dataset.selected;
+ const direct=Object.hasOwn(sites,first),compactStart=direct||first==='coast';
+ const initial=direct?loadModule(first).catch(()=>null):null;
+ let heightLookup;
+ function estimates(){
+   if(heightLookup)return heightLookup;
+   const source=new AbortController(),limit=setTimeout(()=>source.abort(),16000);
+   const cancelEstimates=()=>source.abort();
+   stopSignal.addEventListener('abort',cancelEstimates,{once:true});
+   return heightLookup=fetch(new URL('vizag-heights.json',import.meta.url),{signal:source.signal,priority:'low'})
+     .then(r=>r.ok?r.json():{}).catch(()=>({})).finally(()=>{
+       clearTimeout(limit);stopSignal.removeEventListener('abort',cancelEstimates);
+     });
+ }
  let map;
- try{map=await ground(T,sites,sheet,stopSignal,()=>change(),()=>act('overlay-error'))}
+ try{map=await ground(T,sites,sheet,stopSignal,()=>change(),()=>act('overlay-error'),compactStart)}
  catch(e){renderer.dispose();throw e}
  if(stopSignal.aborted){free(map.group);map.dispose();renderer.dispose();return}
  const signal=stopSignal,anchor={},objects={},shots={},nodes={},base=new T.Group();
@@ -67,7 +83,33 @@ export async function engine(host,sites,sheet,act,stopSignal){
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.25:1.5));
  renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  scene.fog=new T.FogExp2(0xb8d5d9,.00031);
- scene.add(map.group,sun,sun.target,base,new T.HemisphereLight(0xd7edff,0xc9dddb,1.33));
+ const fill=new T.HemisphereLight(0xd7edff,0xc9dddb,1.33);
+ scene.add(map.group,sun,sun.target,base,fill);
+ // Use the transparent canvas background for the sky and set the light
+ // colours only on a transition. No extra render pass or shadow map.
+ let lastSky,planWeight=0;
+ function daylight(study,long){
+   const sky=study?light:(long?'plain-sun':'plain-day');
+   if(sky===lastSky)return;
+   lastSky=sky;
+   canvas.style.background=study?(long?
+     'linear-gradient(#70add8, #d6e4e6 17%, #ffe4c4 25%)':
+     'linear-gradient(#469bcb, #d6effc 23%)'):'';
+   if(study){
+     scene.fog.color.set(long?0xa9c8d4:0xb8d8e7);
+     // Cooler shade on upper faces. Warm reflected light under eaves.
+     fill.color.set(long?0xa0cffc:0xccedff);
+     fill.groundColor.set(long?0xd3c6b8:0xece9df);
+     fill.intensity=long?1.35:1.4;
+     sun.intensity=long?4.18:2.78;
+     sun.color.set(long?0xffdea9:0xfff8e6);
+   }else{
+     scene.fog.color.set(long?0xaacace:0xc1d8e5);
+     fill.color.set(0xd7edff);fill.groundColor.set(0xc9dddb);fill.intensity=1.33;
+     sun.intensity=long?3.7:2.45;sun.color.set(long?0xffddac:0xfffcf2);
+   }
+   dirty=true;
+ }
  const pose={x:-1200,z:-1600,y:0,d:65000,a:-16,e:50},pointers=new Map();
  let model=null,modelTurn=0,playing=false,guided=false;
  function removeStudy(){
@@ -85,14 +127,14 @@ export async function engine(host,sites,sheet,act,stopSignal){
    const next=await module.studio(T,key,host.clientWidth<720,loadModule);
    if(signal.aborted||seq!==modelTurn){free(next.scene);return false}
    if(flight)flight(flight.begin+flight.duration+1);
-   interrupt();pointers.clear();
+   interrupt();releasePointers();
    if(model)free(model.scene);
    model=next;last=performance.now();host.classList.add('vw-studio');
    canvas.style.cursor='grab';
    canvas.setAttribute('aria-label','Illustrative model, off map. Drag or use arrows to turn. Pinch or use plus and minus to zoom. Home resets the view.');
    change();return true;
  }
- let clock=0,last=0,w=0,h=0,frame=0,active='',flight,frozen=false,preview=null,context=null,dirty=true;
+ let trafficTime=0,clock=0,last=0,w=0,h=0,frame=0,active='',flight,frozen=false,preview=null,context=null,dirty=true;
  let pin=null,local,windowAt,loading,timer,geoTurn=0,highlight=null;
  let district=false,layer=true,buildings=true,mode='orbit',motion=false,light='sun',savedContext;
  let lastShadow=0;
@@ -102,11 +144,17 @@ export async function engine(host,sites,sheet,act,stopSignal){
    }
  })};
  const density=()=>Math.max(1,1.46/Math.max(.56,camera.aspect));
+ // Portrait uses a more oblique angle along the principal axis of each
+ // model. This keeps the subject clear of the tools without cropping it.
+ const portrait=()=>clamp((.83-camera.aspect)/.36,0,1);
+ const fitting={rail:[.83,28,11],port:[.75,25,10],hill:[.78,-26,7],air:[.96,13,9]};
+ const projectScale=()=>Math.max(1,1.46/Math.max(.32,camera.aspect))*
+     (active&&!district?lerp(1,fitting[active][0],portrait()):1);
  const overview=()=>({x:-2000,z:-1350,y:0,a:-23,e:54,d:65000*Math.max(1,.93/camera.aspect)});
  function project(id){
    const {distance,azimuth,elevation,targetY}=shots[id];
-   const a=anchor[id];
-   return {x:a.x,z:a.z,y:targetY,d:distance*density(),a:azimuth,e:elevation};
+   const a=anchor[id],t=portrait(),[,da,de]=fitting[id];
+   return {x:a.x,z:a.z,y:targetY,d:distance*projectScale(),a:azimuth+t*da,e:elevation+t*de};
  }
  function placeNear(p){
    const [x,z]=plane(...p);
@@ -130,7 +178,7 @@ export async function engine(host,sites,sheet,act,stopSignal){
      map.detail([x,z]).then(change);
      const request=loading=new AbortController(),timeout=setTimeout(()=>request.abort(),10000);
      try{
-       const [pieces,heights]=await Promise.all([contextWindow(origin,request.signal),estimates,
+       const [pieces,heights]=await Promise.all([contextWindow(origin,request.signal),estimates(),
          map.focus(x,z,()=>seq!==geoTurn||signal.aborted)]);
        if(seq!==geoTurn||signal.aborted)return;
        if(pin)pin.vector.y=map.height(pin.vector.x,pin.vector.z);
@@ -203,9 +251,56 @@ export async function engine(host,sites,sheet,act,stopSignal){
    preview=hit.point.clone();
    act('read',coordinate(preview.x,preview.z));change();
  }
+ // Camera path has one clock, so stopping by touch, resizing or leaving
+ // cannot deliver a delayed "next shot" into a different scene.
+ let angleIndex=0;
+ function endReel(){
+   if(!host.hasAttribute('data-reel'))return;
+   delete host.dataset.reel;host.style.removeProperty('--progress');
+   host.dataset.flying='false';flight=null;dirty=true;act('reel',false);change();
+ }
+ function tour(){
+   if(host.hasAttribute('data-reel')){endReel();return}
+   if(!active||!shots[active]||model||!layer)return;
+   spin(false);district=false;
+   const center=anchor[active],scale=Math.min(1.76,Math.max(1,Math.pow(projectScale(),.68)));
+   const path=angles[active].map(([x,y,z,d,a,e])=>({
+     x:center.x+x,y,z:center.z+z,d:d*scale,a,e:e+portrait()*4
+   }));
+   const home=project(active);
+   path.push(home);
+   if(reduced.matches){animate(path[angleIndex++%path.length],0);return}
+   // Pan/zoom gestures can leave the starting point very far from the site.
+   // Recapture it before a close shot, never fly a long way at street level.
+   if(Math.hypot(pose.x-center.x,pose.z-center.z)>600||pose.d>home.d*3)Object.assign(pose,home);
+   const from={...pose,a:path[0].a+((pose.a-path[0].a)%360+540)%360-180};
+   path.unshift(from);
+   const fields=['x','y','z','d','a','e'];
+   // Monotone cubic tangents prevent dipping below a roof or overshooting
+   // the endpoints, with continuous speed between neighbouring keyframes.
+   const stops=path.map((p,i)=>Object.fromEntries(fields.map(key=>{
+     const u=p[key]-(path[i-1]||p)[key],v=(path[i+1]||p)[key]-p[key];
+     return [key,u*v>0?2*u*v/(u+v):0];
+   })));
+   const start=performance.now(),duration=14500;
+   host.dataset.flying='true';host.dataset.reel=active;act('reel',true);
+   last=start;
+   flight=now=>{
+     const f=clamp((now-start)/duration,0,1),n=f*(path.length-1),i=Math.min(path.length-2,Math.floor(n));
+     const t=n-i,b=t*t*(3-2*t);
+     for(const key of fields){
+       pose[key]=lerp(path[i][key],path[i+1][key],b)+t*(1-t)*((1-t)*stops[i][key]-t*stops[i+1][key]);
+     }
+     host.style.setProperty('--progress',String(f));
+     if(f===1)endReel();
+   };
+   change();
+ }
  function animate(next,ms=1550){
+   endReel();
    spin(false);dirty=true;
    host.dataset.flying='false';if(!ms||reduced.matches||!w){Object.assign(pose,next);flight=null;change();return}
+   const scale=projectScale(),orientation=portrait();
    const before={...pose},span=Math.hypot(next.x-before.x,next.z-before.z);
    const da=((next.a-before.a)%360+540)%360-180;
    const maxD=Math.max(span*.92,before.d,next.d);
@@ -220,6 +315,13 @@ export async function engine(host,sites,sheet,act,stopSignal){
      pose.a=before.a+da*s;
      pose.e=lerp(before.e,next.e,s)+Math.min(25,(span/900)*10)*Math.sin(s*Math.PI);
      if(t===1){host.dataset.flying='false';flight=null;Object.assign(pose,next);dirty=true}
+     if(active){
+       pose.d*=projectScale()/scale;
+       if(!district){
+         const dt=portrait()-orientation;
+         pose.a+=dt*fitting[active][1];pose.e+=dt*fitting[active][2];
+       }
+     }
    };
    host.dataset.flying='true';flight.duration=ms;flight.begin=performance.now();change();
  }
@@ -240,6 +342,8 @@ export async function engine(host,sites,sheet,act,stopSignal){
  }
  function labels(){
    const occupied=[[w-29,h*.5,25,Math.min(153,h*.37)]];
+   if(active&&!host.closest('.vw-expanded'))occupied.push([80,h-89,80,24]);
+   if(w<720)occupied.push([102,66,105,14]);
    for(const {tag,line} of Object.values(nodes))tag.hidden=line.hidden=true;
    if(flight)return;
    if(preview)frameLabel('point',preview,62,-42,occupied);
@@ -268,7 +372,9 @@ export async function engine(host,sites,sheet,act,stopSignal){
  }
  function paint(now){
    frame=0;if(frozen||document.hidden||!w||signal.aborted)return;
+   flushPair();
    if(model){
+     if(lastSky==='sun'||lastSky==='day')daylight(false,light==='sun');
      const elapsed=playing&&!reduced.matches?clamp((now-last)/1000,.001,.12):0;
      last=now;const moving=model.draw(renderer,w,h,elapsed,now);
      if(moving||elapsed)change();
@@ -276,9 +382,12 @@ export async function engine(host,sites,sheet,act,stopSignal){
    }
    if(flight&&!flight.held)flight(now);
    const dt=Math.max(0,Math.min(100,now-last));last=now;
-   if(motion){
-     pose.a+=dt*.0047;clock+=dt*.001;
-     if(objects.hill.visible)renderer.shadowMap.needsUpdate=true;
+   const touring=host.hasAttribute('data-reel');
+   if(motion||touring){
+     if(motion)pose.a+=dt*.0047;
+     clock+=dt*.001;
+     if(objects.hill.visible&&active==='hill')renderer.shadowMap.needsUpdate=true;
+     if(active==='port'&&!reduced.matches)trafficTime+=dt*.001;
    }
    const {x,z,d,y}=pose,a=pose.a*rad,e=Math.min(89.95,pose.e)*rad;
    const high=map.height(x,z)+y,px=x+d*Math.cos(e)*Math.sin(a),pz=z+d*Math.cos(e)*Math.cos(a);
@@ -286,33 +395,41 @@ export async function engine(host,sites,sheet,act,stopSignal){
    camera.position.set(px,py,pz);camera.lookAt(x,high,z);
    camera.near=Math.max(.45,d*.005);camera.far=Math.max(19000,d*4);camera.updateProjectionMatrix();
    const long=light==='sun';
-   scene.fog.density=.87/(Math.max(long?970:1800,d*2.7)+d*d/1080);
-   scene.fog.color.set(long?0xaacace:0xc1d8e5);
-   sun.intensity=long?3.7:2.45;
-   sun.color.set(long?0xffddac:0xfffcf2);
-   const extent=Math.min(1600,Math.max(170,d*.82));
-   if(dirty||flight&&(!mobile||now-lastShadow>=100)){
+   const study=active&&layer&&!district&&!planWeight&&d<3600;
+   daylight(study,long);
+   const distanceFog=.87/(Math.max(long?970:1800,d*2.7)+d*d/1080);
+   const strength=study?clamp((3600-d)/1300,0,1):0;
+   scene.fog.density=distanceFog+((long?1:.8)/(4*d+100)-distanceFog)*strength;
+   const extent=study?Math.max(120,d*.60):Math.min(1600,Math.max(170,d*.82));
+   if(dirty||(flight||motion&&active==='port')&&(!mobile||now-lastShadow>=100)){
      lastShadow=now;
-     sun.position.set(x+extent*1.3,high+extent*(long?.84:1.75),z+extent*(long?-.45:-.65));
+     sun.position.set(x+extent*1.3,high+extent*(long?(study ? .67 : .84):1.75),z+extent*(long?-.45:-.65));
      sun.target.position.set(x,high,z);
      Object.assign(sun.shadow.camera,{left:-extent,right:extent,top:extent,bottom:-extent,near:.1,far:extent*4});
-     sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=extent*.00062;sun.shadow.bias=-.000075;
+     sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=extent*(study ? .00051 : .00062);sun.shadow.bias=-.000075;
      renderer.shadowMap.needsUpdate=true;dirty=false;
    }
    renderer.shadowMap.enabled=true;
    for(const [key,o] of Object.entries(objects)){
      const near=!guided&&layer&&d<10500&&!!shots[key]&&Math.hypot(x-o.position.x,z-o.position.z)<3300+d*.65;
      if(o.visible!==near){o.visible=near;renderer.shadowMap.needsUpdate=true}
-     if(motion&&o.visible)o.userData.animate?.(clock);
+     if((motion||touring)&&o.visible&&key===active&&!reduced.matches){
+       o.userData.animate?.(key==='port'?trafficTime:clock);
+     }
    }
    if(!flight&&d<8500&&buildings&&(pin||!active||Math.hypot(x-anchor[active].x,z-anchor[active].z)>700))stream(x,z);
    base.visible=buildings;
    if(local)local.update(x,z,d);
    if(context){context.group.visible=!local;context.update(x,z,d)}
    renderer.render(scene,camera);
+   if(afterDraw){
+     const resume=afterDraw;afterDraw=null;
+     resume();
+   }
    labels();
    const scale=d*2*Math.tan(19.5*rad)/h;
-   const order=10**Math.floor(Math.log10(scale*87)),length=[5,2,1].find(i=>i*order<=scale*87)*order;
+   const limit=w<420?58:87;
+   const order=10**Math.floor(Math.log10(scale*limit)),length=[5,2,1].find(i=>i*order<=scale*limit)*order;
    const bar=$('.vw-scale');bar.style.width=(length/scale)+'px';bar.textContent=(length>=1000?length/1000+' km':length+' m');
    $('.vw-compass i').style.transform='rotate('+pose.a+'deg)';
    if(motion||flight&&!flight.held)change();
@@ -320,16 +437,23 @@ export async function engine(host,sites,sheet,act,stopSignal){
  function size(){
    if(!host.isConnected)return;
    const wide=host.clientWidth,high=host.clientHeight;if(!wide||!high)return;
-   const old=density();
+   if(w&&wide!==w)endReel();
+   const old=projectScale(),orientation=portrait();
    camera.aspect=wide/high;camera.updateProjectionMatrix();
-   if(active&&w&&shots[active]&&Math.abs(w-wide)>40&&!flight)pose.d*=density()/old;
+   if(active&&w&&shots[active]&&!flight){
+     pose.d*=projectScale()/old;
+     if(!district){
+       const dt=portrait()-orientation;
+       pose.a+=dt*fitting[active][1];pose.e=clamp(pose.e+dt*fitting[active][2],10,89.9);
+     }
+   }
    w=wide;h=high;renderer.setSize(w,h,false);dirty=true;change();
  }
  function spin(on){
    motion=on;$('.vw-tools [data-do=orbit]').setAttribute('aria-pressed',String(on));
    last=performance.now();change();
  }
- function interrupt(){host.dataset.flying='false';flight=null;dirty=true;spin(false)}
+ function interrupt(){endReel();host.dataset.flying='false';flight=null;dirty=true;spin(false)}
  function adjust(dx,dy,factor=1,pan=false){
   interrupt();
   if(model){model.adjust(dx,dy,factor);change();return}
@@ -345,23 +469,39 @@ export async function engine(host,sites,sheet,act,stopSignal){
  listen('contextmenu',e=>e.preventDefault());
  listen('wheel',e=>{e.preventDefault();adjust(0,0,Math.exp(clamp(e.deltaY*.0013,-1,1)))},{passive:false});
  let moved=false;
+ // Read both fingers once per frame. Browsers send a separate move for
+ // each finger, which otherwise pans the camera during a centred zoom.
+ let pendingPair=null;
+ function flushPair(){
+   const pending=pendingPair;
+   if(!pending)return;
+   pendingPair=null;
+   const [a,b]=pointers.values();if(!b)return;
+   const dx=(a[0]+b[0]-pending.x)*.5,dy=(a[1]+b[1]-pending.y)*.5;
+   const k=pending.span/Math.max(8,Math.hypot(a[0]-b[0],a[1]-b[1]));
+   adjust(model?0:dx,model?0:dy,k,true);
+ }
  listen('pointerdown',e=>{
-   interrupt();canvas.setPointerCapture(e.pointerId);moved=!!pointers.size;
+   if(pointers.size>=2)return;
+   const wasTouring=host.hasAttribute('data-reel');
+   interrupt();canvas.setPointerCapture(e.pointerId);moved=wasTouring||!!pointers.size;
    pointers.set(e.pointerId,[e.clientX,e.clientY,e.clientX,e.clientY]);
  });
  listen('pointermove',e=>{
    const a=pointers.get(e.pointerId);if(!a)return;
    if(Math.hypot(a[2]-e.clientX,a[3]-e.clientY)>4)moved=true;
    const dx=e.clientX-a[0],dy=e.clientY-a[1];
-   const second=Array.from(pointers.values()).find(b=>b!==a);
-   if(second){
-     const k=Math.hypot(a[0]-second[0],a[1]-second[1])/Math.max(1,Math.hypot(e.clientX-second[0],e.clientY-second[1]));
-     adjust(dx/2,dy/2,k,true);
+   if(pointers.size===2){
+     const [u,v]=pointers.values();
+     if(!pendingPair)pendingPair={x:u[0]+v[0],y:u[1]+v[1],span:Math.max(8,Math.hypot(u[0]-v[0],u[1]-v[1]))};
+     change();
    }else if(moved)adjust(dx,dy,1,mode==='pan'||e.shiftKey||e.buttons===2);
    a[0]=e.clientX;a[1]=e.clientY;
  });
  for(const name of ['pointercancel','pointerup','lostpointercapture'])listen(name,e=>{
-   if(!pointers.delete(e.pointerId))return;
+   if(!pointers.has(e.pointerId))return;
+   if(name==='pointerup')flushPair();else pendingPair=null;
+   pointers.delete(e.pointerId);
    if(name==='pointerup'&&!moved)pick(e);
  });
  listen('keydown',e=>{
@@ -372,10 +512,17 @@ export async function engine(host,sites,sheet,act,stopSignal){
  });
  const observer=new ResizeObserver(size);
  observer.observe(host);size();
- document.addEventListener('visibilitychange',change,{signal});
+ const releasePointers=()=>{pendingPair=null;pointers.clear();moved=true};
+ window.addEventListener('blur',releasePointers,{signal});
+ document.addEventListener('visibilitychange',()=>{
+   if(document.hidden){releasePointers();endReel()}else change();
+ },{signal});
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();frozen=true;act('fallback')},{signal});
  let regionStyle=0;
  function control(k){
+   if(k==='stop'){endReel();return}
+   if(k==='flight'){tour();return}
+   if(k==='orbit')endReel();
    if(model){
      if(k==='fit')model.fit();
      if(k==='detail')model.detail();
@@ -400,28 +547,56 @@ export async function engine(host,sites,sheet,act,stopSignal){
    }
    if(k==='plus'||k==='minus')adjust(0,0,k==='plus'?.72:1.39);
    if(k==='light'){light=light==='sun'?'day':'sun';$('[data-do=light]').setAttribute('aria-pressed',String(light==='sun'));dirty=true;change()}
-   if(k==='hide'){layer=!layer;$('[data-do=hide]').setAttribute('aria-pressed',String(!layer));dirty=true;change()}
+   if(k==='hide'){layer=!layer;act('project-layer',layer);$('[data-do=hide]').setAttribute('aria-pressed',String(!layer));dirty=true;change()}
    if(k==='buildings'){buildings=!buildings;act('baselayer',buildings);$('[data-do=buildings]').setAttribute('aria-pressed',String(buildings));dirty=true;change()}
  }
+ // Let the street layer arrive before the larger optional relief on a
+ // slow link. On a quick link coalesce both into one upload instead.
+ async function surround(id,stale){
+   const {x,z}=anchor[id],moved=geoTurn,obsolete=()=>stale()||moved!==geoTurn;
+   const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+   const render=(source,heights)=>{
+     const data=makeContext(T,map,anchor,source,null,heights);
+     if(context){unmark();base.remove(context.group);free(context.group)}
+     context=data;base.add(data.group);dirty=true;change();
+   };
+   if(!savedContext)savedContext=city().catch(e=>{savedContext=null;throw e});
+   const streets=Promise.all([savedContext,estimates()]);
+   const terrain=Promise.race([streets.catch(()=>{}),delay(2000)]).then(()=>
+     map.focus(x,z,obsolete,true)
+   ).catch(()=>{});
+   try{
+     const [source,heights]=await streets;
+     if(obsolete())return;
+     if(!context&&await Promise.race([terrain.then(()=>false),delay(250).then(()=>true)])&&!obsolete()){
+       render(source,heights);
+     }
+     await terrain;
+     if(obsolete())return;
+     render(source,heights);
+     host.dataset.projectDetail=id;
+   }catch{if(!obsolete())act('context-error')}
+ }
+ let afterDraw,firstView=true;
  const pending={};
  async function ensure(id){
-   if(!pending[id])pending[id]=loadModule(id).then(m=>{
+   if(!pending[id])pending[id]=(id===first?initial.then(mod=>mod||loadModule(id)):loadModule(id)).then(m=>{
      if(signal.aborted)return;
      const o=objects[id];m.build(T,o);shots[id]=m.shot;dirty=true;change();
    }).catch(err=>{delete pending[id];throw err});
    return pending[id];
  }
  async function show(id,instant=false,point=null,name='Selected point',references=[],bearing=null){
-   removeStudy();guided=bearing!==null;
+   interrupt();releasePointers();angleIndex=0;removeStudy();guided=bearing!==null;
    cancel();pin=null;
    const my=++regionStyle;
+   afterDraw=null;
+   delete host.dataset.projectReady;delete host.dataset.projectDetail;
    preview=null;layer=true;district=false;
    $('[data-do=hide]').setAttribute('aria-pressed','false');
-   if(id){
-     const site=anchor[id];
-     await Promise.all([ensure(id),map.focus(site.x,site.z,()=>signal.aborted||my!==regionStyle)]);
-   }
+   if(id)await ensure(id);
    if(signal.aborted||my!==regionStyle)return;
+   if(id==='port'&&active!==id){trafficTime=0;objects.port.userData.animate?.(0)}
    active=id;
    const next=point?placeNear(point):id?project(id):overview();
    if(guided)Object.assign(next,{a:bearing,e:36,d:1160*density()});
@@ -429,23 +604,27 @@ export async function engine(host,sites,sheet,act,stopSignal){
      pin={ll:point,references,vector:new T.Vector3(next.x,map.height(next.x,next.z),next.z)};
      nodes.here.tag.textContent=name;
    }
-   if(instant)Object.assign(pose,next);
-   animate(next,instant?0:guided?2850:Math.hypot(pose.x-next.x,pose.z-next.z)>3000?1950:1150);
+   // On a first project entry, open at the actual model rather than
+   // spending two seconds crossing the region. Keep flights between sites.
+   if(id&&firstView&&!instant){
+     Object.assign(pose,next,{d:next.d*1.10,e:next.e+3,a:next.a-4});
+     animate(next,560);
+   }else animate(next,instant?0:guided?2850:Math.hypot(pose.x-next.x,pose.z-next.z)>3000?1950:1150);
+   firstView=false;
    if(point)stream(next.x,next.z,true);
    else map.detail(id||null).then(change);
-   if(id){
-    if(!savedContext)savedContext=city().catch(e=>{savedContext=null;throw e});
-    Promise.all([savedContext,estimates]).then(([source,heights])=>{
-      if(signal.aborted||my!==regionStyle||local)return;
-      const data=makeContext(T,map,anchor,source,null,heights);
-      if(context){base.remove(context.group);free(context.group)}
-      context=data;base.add(data.group);dirty=true;change();
-    }).catch(()=>act('context-error'));
-   }
-   if(!guided)for(const key in sites)if(key!==id)ensure(key).catch(()=>{});
+   const stale=()=>signal.aborted||my!==regionStyle;
+   afterDraw=()=>{
+     if(stale())return;
+     if(id){
+       host.dataset.projectReady=id;
+       surround(id,stale);
+     }else if(!point&&compactStart)map.focus(null,null,stale).catch(()=>{});
+     if(!guided)for(const key in sites)if(key!==id)ensure(key).catch(()=>{});
+   };
  }
  stopSignal.addEventListener('abort',()=>{
-   frozen=true;removeStudy();cancel();observer.disconnect();cancelAnimationFrame(frame);free(scene);map.dispose();renderer.resetState();renderer.dispose();pins.replaceChildren();
+   endReel();frozen=true;removeStudy();cancel();observer.disconnect();cancelAnimationFrame(frame);free(scene);map.dispose();renderer.resetState();renderer.dispose();pins.replaceChildren();
  },{once:true});
  function hold(held){
    if(!flight||!guided)return;
@@ -453,5 +632,5 @@ export async function engine(host,sites,sheet,act,stopSignal){
    if(held&&!flight.held)flight.held=now;
    else if(!held&&flight.held){flight.begin+=now-flight.held;flight.held=0;change()}
  }
- return {control,show,hold,openStudy,removeStudy,playStudy(on){playing=on;last=performance.now();change()},center:()=>coordinate(pose.x,pose.z),draw:change,clear(){unmark();preview=null;change()},blend(t){map.blend(t);change()}};
+ return {control,show,hold,openStudy,removeStudy,playStudy(on){playing=on;last=performance.now();change()},center:()=>coordinate(pose.x,pose.z),draw:change,clear(){unmark();preview=null;change()},blend(t){planWeight=t;map.blend(t);change()}};
 }

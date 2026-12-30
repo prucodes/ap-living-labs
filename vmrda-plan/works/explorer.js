@@ -1,9 +1,11 @@
-import {createGuide,coastLink} from './guide.js?v=4683126950';
-import {records,fields,compare,explanation} from './records.js?v=4683126950';
+import {createGuide,coastLink} from './guide.js?v=62268675f6';
+import {records,fields,compare,explanation} from './records.js?v=62268675f6';
 const reliefCredits=`<p>Heights use OSM metres, then storeys × 3.1 m, then <a href="https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1" target="_blank" rel="noopener">Google Research Open Buildings Temporal v1</a> estimates (2023), otherwise a 5.5 m placeholder. The model can miss later development and tall or narrow structures. © Google Research and OpenStreetMap contributors, <a href="./works/vizag-heights.json" target="_blank" rel="noopener">ODbL 1.0 height data</a>.</p>
  <p>Contains modified Copernicus Sentinel data 2023, 2025–26. Close views blend 10 m satellite images (22 Nov and 12 Dec 2026) where clear over a regional mosaic. The fine surface uses Copernicus GLO-30 with local smoothing under project models. Colours, shadows and facade textures are illustrative.</p>
  <p>Central canopy is based on <a href="https://registry.opendata.aws/dataforgood-fb-forestsv2/" target="_blank" rel="noopener">Meta and WRI High Resolution Canopy Height Maps v2</a>, resampled for display. Source imagery © 2016 Vantor. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Crowns are schematic. <a href="./works/detail/sources.json" target="_blank" rel="noopener">Source record ↗</a></p>`;
 const icons={
+ play:'M6 4L20 12 6 20Z',stop:'M6 6H18V18H6Z',restore:'M3 9h6V3 M21 9h-6V3 M3 15h6v6 M21 15h-6v6',
+ arrow:'M6 15l6-6 6 6',
  search:'M20 20l-5-5M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0',
  light:'M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5 19 19 M5 19l1.5-1.5 M17.5 6.5 19 5 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0',
  pan:'M12 2v20 M2 12h20 M9 5l3-3 3 3 M9 19l3 3 3-3 M5 9l-3 3 3 3 M19 9l3 3-3 3',
@@ -28,13 +30,15 @@ export function start(dialog,sites,reader){
   <canvas tabindex="0" aria-label="3D project map. Drag to orbit, Shift and drag to pan. Use arrows, plus and minus. Tap ground to select a plan location."></canvas>
   <div class="vw-pins"></div>
   <div class="vw-switch"><button data-do="x">← 2D plan</button><button data-do="region" title="Search places and projects">${svg('search')}All sites</button><button data-do="district" title="Show surrounding streets">Area</button><button data-do="fit">Focus</button></div>
+  <button class="vw-max" data-do="max" aria-label="Expand 3D map" title="Expand 3D map" aria-pressed="false">${svg('fit')}</button>
+  <button class="vw-flight" data-do="flight" hidden>${svg('play')}Fly through</button>
   <div class="vw-caption"><span>3D</span> / Illustrative · approximate locations</div>
   <div class="vw-message" role="status"></div>
   <div class="vw-tools">
    <button data-do="high" class="vw-compass" aria-label="North up" title="North up"><i>▲</i>N</button>
    ${tool('plus','Zoom in')}${tool('minus','Zoom out')}
    <button data-do="pan" aria-pressed="false" title="Drag to pan" aria-label="Pan instead of orbit">${svg('pan')}</button>
-   ${tool('orbit','Slow orbit and cabin motion')}${tool('light','Golden hour')}
+   ${tool('orbit','Slow orbit')}${tool('light','Golden hour')}
    <button data-do="layers" aria-expanded="false" title="Map layers" aria-label="Map layers">${svg('high')}</button>
   </div>
   <div class="vw-options" hidden><button data-do="hide" aria-pressed="false">Hide projects</button><button data-do="buildings" aria-pressed="true">Map context</button></div>
@@ -42,14 +46,15 @@ export function start(dialog,sites,reader){
   <div class="vw-layer"><div><button data-do="sat">Satellite</button><input type="range" min="0" max="100" step="1" value="28" aria-label="Plan overlay opacity"><button data-do="paper"></button></div></div>
   <div class="vw-credit"><b class="vw-scale"></b><span><a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a> · Copernicus · <a href="./works/detail/sources.json" target="_blank" rel="noopener" title="Google Research and Meta/WRI · credits and source hashes">Google · Meta/WRI</a></span></div>
  </div>
- <section class="vw-info" aria-label="Project and comparison">
+ <section class="vw-info" id="project-info" aria-label="Project and comparison">
+ <button class="vw-sheet" data-do="sheet" aria-controls="project-info" aria-expanded="false">Details ↑</button>
  <div class="vw-strip"><small>VMR 2041 / 3D map</small><button data-do="copy" aria-label="Copy map link">${svg('copy')}</button></div>
  <div class="vw-heading"></div>
  <div class="vw-search">
    <input type="search" placeholder="Place, project or lat, lon" aria-label="Search places, projects or coordinates" autocomplete="off">
    <div class="vw-results" hidden></div>
  </div>
- <nav class="vw-nav" aria-label="Select a project">${Object.entries(sites).map(([k,s])=>'<button data-site="'+k+'">'+svg(k)+'<span>'+s.title+'</span></button>').join('')}</nav>
+ <nav class="vw-nav" aria-label="Select a project">${Object.entries(sites).map(([k,s])=>'<button data-site="'+k+'" aria-label="'+records[k].name+'" title="'+records[k].name+'">'+svg(k)+'<span>'+s.title+'</span></button>').join('')}</nav>
  <div class="vw-foot"><div></div><button data-do="plan">Read plan ↗</button></div>
  <div class="vw-view"><button data-do="brief">Project brief</button><button data-do="test">Cost &amp; carbon</button></div>
  <div class="vw-panel"></div>
@@ -61,6 +66,75 @@ export function start(dialog,sites,reader){
  const local={},stage=$('.vw-stage'),panel=$('.vw-panel'),message=$('.vw-message');
  function notify(text){const n=$('.vw-notice');n.textContent=text;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.textContent='',4100)}
  const guide=createGuide(dialog,reader,{choose,notify,clear,engine:()=>engine,svg,reliefCredits});
+ const compact=matchMedia('(max-width:760px), (max-width:1024px) and (max-height:480px)');
+ const expand=$('[data-do=max]'),fly=$('[data-do=flight]');
+ const pane=()=>guide.key()?$('.vg-panel'):$('.vw-info');
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+ function setFull(on){
+   dialog.classList.toggle('vw-full',on);
+   expand.innerHTML=svg(on?'restore':'fit');
+   expand.title=on?'Restore panels':'Expand 3D map';
+   expand.setAttribute('aria-label',expand.title);
+   expand.setAttribute('aria-pressed',String(on));
+ }
+ function setSheet(on){
+   on=!!on&&compact.matches&&dialog.dataset.selected!=='coast';
+   dialog.classList.toggle('vw-expanded',on);
+   dialog.classList.remove('vw-reading');
+   stage.inert=false;
+   pane().scrollTop=0;
+   dialog.querySelectorAll('.vw-sheet').forEach(b=>{
+     if(!b.parentNode.classList.contains('vw-grip')){
+       const bar=document.createElement('div');
+       bar.className='vw-grip';b.before(bar);
+       bar.innerHTML='<button data-do="more" aria-pressed="false">Expand brief</button>';
+       bar.append(b);
+     }
+     const more=b.parentNode.querySelector('[data-do=more]');
+     more.textContent='Expand brief';more.setAttribute('aria-pressed','false');
+     b.setAttribute('aria-expanded',String(on));
+     b.innerHTML=(on?'Map':'Details')+svg('arrow');
+   });
+ }
+ function more(on){
+   dialog.classList.toggle('vw-reading',on);
+   stage.inert=on;
+   const b=pane().querySelector('[data-do=more]');
+   b.textContent=on?'Split view':'Expand brief';b.setAttribute('aria-pressed',String(on));
+ }
+ function dismiss(){
+   if(dialog.classList.contains('vw-reading')){more(false);return true}
+   if(dialog.classList.contains('vw-expanded')){setSheet(false);pane().querySelector('.vw-sheet').focus({preventScroll:true});return true}
+   if(stage.hasAttribute('data-reel')){engine?.control('stop');return true}
+   if(dialog.classList.contains('vw-full')){setFull(false);expand.focus({preventScroll:true});return true}
+   return false;
+ }
+ compact.addEventListener('change',()=>setSheet(false));
+ // A vertical pull on the heading toggles the sheet without stealing map gestures.
+ let pull=null,pulled=false;
+ dialog.addEventListener('pointerdown',e=>{
+   if(!compact.matches||!e.isPrimary||dialog.dataset.selected==='coast'||!e.target.closest('.vw-heading,.vg-panel h2'))return;
+   pulled=false;pull=[e.pointerId,e.clientY];e.target.setPointerCapture(e.pointerId);
+ });
+ dialog.addEventListener('click',e=>{
+   if(!pulled&&compact.matches&&dialog.dataset.selected!=='coast'&&e.target.closest('.vw-heading,.vg-panel h2')&&!e.target.closest('button'))setSheet(!dialog.classList.contains('vw-expanded'));
+ });
+ dialog.addEventListener('pointercancel',()=>{pull=null});
+ dialog.addEventListener('pointerup',e=>{
+   if(pull?.[0]!==e.pointerId)return;
+   const dy=e.clientY-pull[1];pull=null;
+   if(Math.abs(dy)>30){
+     pulled=true;
+     if(dialog.classList.contains('vw-reading'))more(false);
+     else if(dy<0&&dialog.classList.contains('vw-expanded'))more(true);
+     else setSheet(dy<0);
+   }
+ });
+ function flightLabel(playing=false){
+   fly.innerHTML=svg(playing?'stop':'play')+(playing?'End flight':reduced.matches?'Next angle':'Fly through')+'<i></i>';
+   fly.setAttribute('aria-pressed',String(playing));
+ }
+ reduced.addEventListener('change',()=>{engine?.control('stop');flightLabel()});
  const pressed=(selector,fn)=>dialog.querySelectorAll(selector).forEach(b=>b.setAttribute('aria-pressed',String(fn(b))));
  function brief(){
    const d=records[id],s=sites[id];
@@ -116,7 +190,7 @@ export function start(dialog,sites,reader){
    if(study)trial();else brief();
    const info=$('.vw-info');
    info.scrollTop=0;
-   if(study && info.clientHeight<530)info.scrollTop=$('.vw-view').getBoundingClientRect().top-info.getBoundingClientRect().top-8;
+   if(study && info.clientHeight<530)info.scrollTop=$('.vw-view').getBoundingClientRect().top-info.getBoundingClientRect().top-8-($('.vw-grip')?.offsetHeight||0);
    engine?.draw();
  }
  const blend=$('.vw-layer input');
@@ -200,7 +274,7 @@ export function start(dialog,sites,reader){
    $('.vw-nav').hidden=!id;
    $('.vw-view').hidden=$('.vw-foot').hidden=$('[data-do=district]').hidden=$('[data-do=fit]').hidden=!id;
    $('[data-do=region]').setAttribute('aria-pressed',String(!id));
-   $('.vw-heading').innerHTML=id?'<small>'+d.stage+' · '+d.date+'</small><h2>'+d.name+'</h2>':'<small>Visakhapatnam region</small><h2>Explore the coast</h2>';
+   $('.vw-heading').innerHTML=id?'<small>'+d.stage+' · '+d.date+'</small><h2>'+d.name+'</h2>':'<small>Visakhapatnam region</small><h2>3D projects &amp; tours</h2>';
    $('.vw-info').scrollTop=0;
    if(!id){
     stage.classList.remove('vw-testing');
@@ -216,7 +290,9 @@ export function start(dialog,sites,reader){
      if(matches.length)panel.insertAdjacentHTML('afterbegin',guide.links(matches));
      return;
     }
-    panel.innerHTML=coastLink()+guide.links(['bay','campus'],true)+'<h4>Four illustrated projects</h4><div class="vw-list">'+Object.entries(records).map(([k,d])=>'<button data-site="'+k+'">'+svg(k)+'<span><b>'+d.name+'</b><small>'+d.stage+' · '+d.date+'</small></span>↗</button>').join('')+'</div><h4>Reading this map</h4><p>Locations are approximate. The models illustrate the projects. Street detail and simplified neighbouring buildings come from OpenStreetMap. Heights are illustrative unless recorded.</p><details><summary>3D sources and limits</summary>'+reliefCredits+'</details><p>Plan placement ±200 m · 43% median area error. Switch to the 2D sheet for planning context. No parcel boundary or approval is established.</p>';
+    const gallery=Object.entries(sites).map(([k,s])=>
+      '<button data-site="'+k+'" aria-label="Open '+records[k].name+' in 3D"><img alt="" width="360" height="176" src="./works/card-'+k+'.jpg"><span>'+svg(k)+s.title+'</span></button>').join('');
+    panel.innerHTML='<div class="vw-list" aria-label="Illustrated projects">'+gallery+'</div>'+coastLink()+guide.links(['bay','campus'],true)+'<h4>Reading this map</h4><p>Locations are approximate. The models illustrate the projects. Street detail and simplified neighbouring buildings come from OpenStreetMap. Heights are illustrative unless recorded.</p><details><summary>3D sources and limits</summary>'+reliefCredits+'</details><p>Plan placement ±200 m · 43% median area error. Switch to the 2D sheet for planning context. No parcel boundary or approval is established.</p>';
     return;
    }
    $('.vw-foot div').innerHTML='<b>'+s.place+' · '+s.lat.toFixed(4)+'° N</b><span>±200 m plan placement · 43% median area error</span>';
@@ -228,7 +304,7 @@ export function start(dialog,sites,reader){
    const old=stage.querySelector('canvas');old.replaceWith(old.cloneNode(false));
  }
  function failed(){
-   guide.failed();release();retry++;
+   guide.failed();release();retry++;fly.hidden=true;
    if(location){
      $('.vw-coverage').textContent='3D context unavailable. Use the 2D plan for this location.';
      guide.coverage();
@@ -239,7 +315,9 @@ export function start(dialog,sites,reader){
    stage.classList.remove('vw-opening');stage.classList.add('vw-unavailable');
  }
  function action(k,coords){
-   if(k==='overlay-error'){mix(0);notify('Plan overlay unavailable. Try again or select Read plan.')}
+   if(k==='project-layer')fly.hidden=!id||!coords;
+   else if(k==='reel')flightLabel(coords);
+   else if(k==='overlay-error'){mix(0);notify('Plan overlay unavailable. Try again or select Read plan.')}
    else if(k==='coverage'){reportCoverage(coords);guide.coverage()}
    else if(k==='baselayer'&&$('.vw-coverage'))$('.vw-coverage').hidden=!coords;
    else if(k==='place')choose(coords);
@@ -263,7 +341,7 @@ export function start(dialog,sites,reader){
        text.replaceChildren(a,document.createElement('br'),feature.attr>0?feature.attr+' m · OSM':feature.attr<0?-feature.attr+' storeys · OSM':feature.estimate?'≈ '+feature.estimate+' m · Google model, 2023':'Height unknown · 5.5 m assumed');
      }
    }
-   else if(k==='trial'){clear();study=true;view();$('.vw-view [data-do=test]').focus({preventScroll:true})}
+   else if(k==='trial'){setFull(false);setSheet(true);clear();study=true;view();$('.vw-view [data-do=test]').focus({preventScroll:true})}
    else if(k==='point'&&picked)reader.read(null,picked);
    else if(k==='zoom-here'&&picked)choose(picked);
    else if(k==='fallback')failed();
@@ -284,8 +362,11 @@ export function start(dialog,sites,reader){
    $('[data-do=layers]').setAttribute('aria-expanded','false');
    display(k);reader.hash(key||k,key?null:location);
    if(key)locationName=guide.open(key,mode);
+   if(!k&&!location)setFull(false);
+   setSheet(false);fly.hidden=true;flightLabel();
+   if(dialog.contains(document.activeElement)&&!document.activeElement.getClientRects().length)$('[data-do=x]').focus({preventScroll:true});
    $('.vw-tools').hidden=$('.vw-layer').hidden=false;
-   if(!custom)blend.value=key||reader.sheet().preview?'0':k?'10':location?'20':'63';
+   if(!custom)blend.value=key||k||reader.sheet().preview?'0':location?'20':'63';
    if(!engine){
      stage.classList.add('vw-opening');
      message.textContent='Preparing the 3D map…';
@@ -304,7 +385,7 @@ export function start(dialog,sites,reader){
      const signal=request.signal;
      const url=new URL('./scene.js',import.meta.url);
      url.search=new URL(import.meta.url).search;url.searchParams.set('retry',retry);
-     const module=retry?import(url.href):import('./scene.js?v=4683126950');
+     const module=retry?import(url.href):import('./scene.js?v=62268675f6');
      starting=reader.waitFor3D(module,signal).then(m=>{
        if(signal.aborted)return null;
        message.textContent='Loading terrain…';
@@ -316,7 +397,7 @@ export function start(dialog,sites,reader){
     engine=map;mix(+blend.value);
     await reader.waitFor3D(engine.show(k,instant,location,locationName,references,guide.bearing()),showing.signal);
     if(n===turn){
-      message.textContent='';stage.classList.remove('vw-unavailable','vw-opening');guide.ready();
+      message.textContent='';stage.classList.remove('vw-unavailable','vw-opening');guide.ready();fly.hidden=!k;
       window.dispatchEvent(new Event('vmr-rendered'));
     }
    }catch(e){if(n===turn){failed();console.warn('Project map unavailable',e.message)}}
@@ -334,6 +415,13 @@ export function start(dialog,sites,reader){
    if(b.dataset.site){choose(b.dataset.site);return}
    const k=b.dataset.do;if(!k)return;
    if(k==='x')reader.back();
+   else if(k==='more')more(!dialog.classList.contains('vw-reading'));
+   else if(k==='sheet'){
+     engine?.control('stop');
+     setSheet(!dialog.classList.contains('vw-expanded'));
+   }
+   else if(k==='max'){setSheet(false);setFull(!dialog.classList.contains('vw-full'))}
+   else if(k==='flight'){setSheet(false);clear();options.hidden=true;$('[data-do=layers]').setAttribute('aria-expanded','false');engine?.control(k)}
    else if(k==='retry'){if(retry>1){window.location.reload();return}$('[data-do=x]').focus({preventScroll:true});choose(...target)}
    else if(k==='copy'){
     const link=window.location.origin+window.location.pathname+window.location.hash;
@@ -352,6 +440,7 @@ export function start(dialog,sites,reader){
    else engine?.control(k);
  });
  return {
+   dismiss,
    location:()=>guide.key()||location,
    reviewTarget:()=>({id,point:picked||location,reference:!picked&&reader.tours[guide.key()]?.[0]}),
    notify,
@@ -360,7 +449,7 @@ export function start(dialog,sites,reader){
     $('[data-do=x]').focus({preventScroll:true});await choose(k,!k,model?'model':'start');
    },
    leave(){
-    guide.close();release();custom=false;
+    guide.close();release();custom=false;setSheet(false);setFull(false);
     stage.classList.remove('vw-unavailable','vw-opening');
     clearTimeout(noticeTimer);$('.vw-notice').textContent='';
    }

@@ -25,7 +25,7 @@ export function coastLink(key=''){
 export function createGuide(dialog,reader,{choose,notify,clear,engine,svg,reliefCredits}){
  const $=s=>dialog.querySelector(s),stage=$('.vw-stage');
  const aside=document.createElement('section'),stamp=document.createElement('div');
- aside.className='vg-panel';aside.hidden=true;aside.setAttribute('aria-label','Guided 3D tour');
+ aside.id='tour-info';aside.className='vg-panel';aside.hidden=true;aside.setAttribute('aria-label','Guided 3D tour');
  dialog.insertBefore(aside,$(".vw-notice"));
  stamp.className='vg-stamp';stamp.hidden=true;stage.append(stamp);
  const title=k=>k==='bheem'?'Bheemili':reader.tours[k][0];
@@ -40,7 +40,7 @@ export function createGuide(dialog,reader,{choose,notify,clear,engine,svg,relief
     (home?(k==='bay'?'Guided flight · Boundary unverified':'Campus, beach, metro & freight'):'Open 3D design study')+'</em></span>↗</button>').join('')+'</div>';
  function render(){
    const [,,question,idea]=topics[key];
-   aside.innerHTML='<div class="vg-title"><small>'+(bay?'Bay Tech City':'City design studies')+' · '+num(index)+' / '+num(route.length-1)+'</small>'+
+   aside.innerHTML='<button class="vw-sheet" data-do="sheet" aria-controls="tour-info" aria-expanded="false">Details ↑</button><div class="vg-title"><small>'+(bay?'Bay Tech City':'City design studies')+' · '+num(index)+' / '+num(route.length-1)+'</small>'+
     '<button data-do="copy" aria-label="Copy tour stop link" title="Copy tour stop link">'+svg('copy')+'</button></div>'+
     '<h2 aria-live="polite">'+title(key)+'</h2>'+
     '<div class="vg-caveat">'+(bay?'Place reference only · Boundary unverified':'Place reference · Illustrative study only')+'</div>'+
@@ -178,7 +178,7 @@ export function createGuide(dialog,reader,{choose,notify,clear,engine,svg,relief
  }
  dialog.addEventListener('click',handle);
  const manual=e=>{
-   if(!key||e.target.closest('[data-guide],[data-go],[data-tour]'))return;
+   if(!key||e.target.closest('[data-guide],[data-go],[data-tour],[data-do=max]'))return;
    if(model&&e.key==='Home')resetDetail();
    if(running||orbit)pause();
  };

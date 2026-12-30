@@ -1,5 +1,5 @@
-const {xy,ll,clamp,groundPaint,top,left,span,indexBlocks}=await import('./land.js?v=4683126950')
- .catch(()=>import('./land.js?v=4683126950&retry=1'));
+const {xy,ll,clamp,groundPaint,top,left,span,indexBlocks}=await import('./land.js?v=62268675f6')
+ .catch(()=>import('./land.js?v=62268675f6&retry=1'));
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const world=$('#world'),mobile=()=>innerWidth<=720&&innerHeight>520;
 const reduced=matchMedia('(prefers-reduced-motion:reduce)');
@@ -88,6 +88,8 @@ function measure(){
 window.onresize=measure;
 new ResizeObserver(measure).observe($('#card'));
 const offset=()=>{
+ // On short landscape phones keep the stop label below the map controls.
+ if(innerWidth>=568&&innerHeight<=375)return clamp(179/innerHeight-.5,0,.125);
  if(!mobile())return 0;
  const minY=($('#key').hidden?$('#dates'):$('#key')).getBoundingClientRect().bottom;
  const maxY=$('#card').getBoundingClientRect().top;
@@ -119,6 +121,7 @@ function showPins(){
  }
 }
 function render(time){
+ flushPinch();
  raf=0;
  if(!view||!engine)return;
  if(fly){
@@ -237,7 +240,7 @@ async function openReview(params=new URLSearchParams(),route){
  if(!d.open)d.showModal();
  d.scrollTop=0;
  try{
-   const entry='./compare.js?v=4683126950';
+   const entry='./compare.js?v=62268675f6';
    const mod=reviewModule||await bounded(onceMore(()=>{
      const n=reviewAttempts++;
      return import(n?entry+'&retry='+n:entry);
@@ -310,35 +313,55 @@ function adjust(da,db,zoom,panX=0,panZ=0){
  view.a+=flat?0:da;view.b=flat?Math.PI/2:clamp(view.b+db,.28,1.565);
  view.d=clamp(view.d*zoom,175,3200);invalidate();
 }
-const pointers=new Map();let drag=false;
+const pointers=new Map();let drag=false,pinch=null,pinchPending=false;
 function pair(){
  const [a,b]=Array.from(pointers.values());
  if(!a||!b)return null;
  return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(10,Math.hypot(a.x-b.x,a.y-b.y))};
 }
+// Two touches arrive as separate pointer moves. Resolve their midpoint once
+// per frame so a symmetric pinch does not pan or clear the selected point.
+function flushPinch(){
+ if(!pinchPending)return;
+ pinchPending=false;
+ const next=pair();
+ if(!pinch||!next)return;
+ const dx=next.x-pinch.x,dy=next.y-pinch.y;
+ const pan=pinch.pan||Math.hypot(dx,dy)>=4;
+ adjust(0,0,pinch.d/next.d,pan?dx:0,pan?dy:0);
+ if(pan)pinch={...next,pan:true};else pinch.d=next.d;
+}
+function releasePointer(e){
+ if(!pointers.has(e.pointerId))return false;
+ if(e.type==='pointerup')flushPinch();
+ pointers.delete(e.pointerId);pinch=pair();pinchPending=false;
+ return true;
+}
+function clearTouches(){pointers.clear();pinch=null;pinchPending=false;drag=false}
 world.oncontextmenu=e=>e.preventDefault();
 world.onpointerdown=e=>{
  if(!engine)return;interrupt();if(!$('#options').hidden)toggleSettings(false);world.setPointerCapture(e.pointerId);
  if(!pointers.size)drag=false;else drag=true;
- pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});world.focus({preventScroll:true});
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2)pinch=pair();
+ world.focus({preventScroll:true});
 };
 world.onpointermove=e=>{
  const p=pointers.get(e.pointerId);if(!p)return;
- const a=pair(),dx=e.clientX-p.x,dy=e.clientY-p.y;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;
  if(!drag&&Math.hypot(dx,dy)<4)return;
  drag=true;p.x=e.clientX;p.y=e.clientY;
- const b=pair();
- if(a&&b)adjust(0,0,a.d/b.d,b.x-a.x,b.y-a.y);
+ if(pinch){pinchPending=true;invalidate()}
  else if(flat||e.shiftKey||e.buttons===2)adjust(0,0,1,dx,dy);
  else adjust(-dx*.006,dy*.005,1);
 };
 window.addEventListener('pointerup',e=>{
- if(!pointers.delete(e.pointerId))return;invalidate();
+ if(!releasePointer(e))return;invalidate();
  if(!drag&&!pointers.size)inspect(engine.pick(e.clientX,e.clientY));
 });
-for(const type of ['pointercancel','lostpointercapture'])window.addEventListener(type,e=>pointers.delete(e.pointerId));
-window.addEventListener('blur',()=>pointers.clear());
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pointers.clear();pause()}});
+for(const type of ['pointercancel','lostpointercapture'])window.addEventListener(type,releasePointer);
+window.addEventListener('blur',clearTouches);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTouches();pause()}});
 world.addEventListener('wheel',e=>{e.preventDefault();adjust(0,0,Math.exp(clamp(e.deltaY*.0018,-.36,.36)))},{passive:false});
 world.onkeydown=e=>{
  if(!engine)return;
@@ -429,7 +452,7 @@ async function request(url,image,priority){
 }
 async function modelData(name,priority){
  const read=async packed=>{
-   const value=await request(name+(packed?'.gz':'')+'?v=4683126950',false,priority);
+   const value=await request(name+(packed?'.gz':'')+'?v=62268675f6',false,priority);
    if(name==='blocks.json'?!value?.buildings?.length:!value?.anchors?.length||!value.window)throw Error('Incomplete model data');
    return value;
  };
@@ -520,7 +543,7 @@ async function boot(){
  const [blocks,dem,lib]=await Promise.allSettled([
    bounded(modelData('blocks.json','low'),31000),
    bounded(get(detail+'.png',true,'low'),31000),
-   bounded(onceMore(retry=>retry?import('./scene.js?v=4683126950&retry=1'):import('./scene.js?v=4683126950')),30000)]);
+   bounded(onceMore(retry=>retry?import('./scene.js?v=62268675f6&retry=1'):import('./scene.js?v=62268675f6')),30000)]);
  rows=blocks.value?.buildings||[];
  $('#buildings').checked=flags.buildings=!!rows.length;
  $('[data-mode=height]').disabled=!rows.length;

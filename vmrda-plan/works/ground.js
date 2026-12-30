@@ -1,6 +1,6 @@
 // Metres east, up, south. The mesh is a presentation aid only. Point readings
 // must run through identify() on the actual sheet, never a projected texture.
-import {relief,tileKey} from './relief.js?v=4683126950';
+import {relief,tileKey} from './relief.js?v=62268675f6';
 const X=105900,Z=110650,LON=83.399,LAT=17.829;
 const point=(lon,lat)=>[(lon-LON)*X,(LAT-lat)*Z];
 const [west,north]=point(82.15,18.62),[east,south]=point(83.98,17.08);
@@ -12,7 +12,29 @@ function bracket(axis,n){
  while(hi-lo>1){const m=(lo+hi)>>1;if(axis[m]<=n)lo=m;else hi=m}
  return lo;
 }
+// The small project preview keeps the original cells around each model.
+// Other locations are sampled on the same grid, every fifth cell centre.
+// Both grids are display-only and never take part in a plan reading.
+const windows=['rail','hill','air'],side=48,step=5;
+const nx=cols/step,ny=rows/step,previewSize=nx*ny+windows.length*side*side;
+function overviewField(grid,anchors){
+ const near=windows.map((key,n)=>{
+   const [x,z]=anchors[key];
+   return {i:Math.floor((x-left)/sx)-side/2,j:Math.floor((z-top)/sz)-side/2,at:nx*ny+n*side*side};
+ });
+ return (u,v)=>{
+   for(const {i,j,at} of near)if(u>=i&&u<i+side-1&&v>=j&&v<j+side-1){
+     return interpolate(grid,u-i,v-j,side,at);
+   }
+   return interpolate(grid,Math.min(nx-1.001,Math.max(0,(u-2)/step)),Math.min(ny-1.001,Math.max(0,(v-2)/step)),nx);
+ };
+}
+function interpolate(field,u,v,width,offset=0){
+ const a=Math.floor(u),b=Math.floor(v),k=offset+a+b*width;
+ return (field[k]*(1-u+a)+field[k+1]*(u-a))*(1-v+b)+(field[k+width]*(1-u+a)+field[k+width+1]*(u-a))*(v-b);
+}
 function mesh(T,field,anchors,patch=null){
+ const fast=field.length===previewSize?overviewField(field,anchors):null;
  // Retain native samples round the projects. Add short intervals on the model
  // platforms. Beyond the available DSM, taper to flat satellite imagery.
  function axis(min,max,start,cell,count,idx){
@@ -20,7 +42,7 @@ function mesh(T,field,anchors,patch=null){
    const sites=Object.values(anchors);
    for(let i=0;i<count;i++){
      const p=start+cell*(i+.5);
-     if(i%3===0||sites.some(a=>Math.abs(a[idx]-p)<5200))coords.push(p);
+     if((fast?i%step===2:i%3===0)||sites.some(a=>Math.abs(a[idx]-p)<5200))coords.push(p);
    }
    for(const a of sites){
      for(let n=-(a[2]+160);n<=a[2]+180;n+=34)coords.push(a[idx]+n);
@@ -40,8 +62,7 @@ function mesh(T,field,anchors,patch=null){
  function sample(x,z){
    const u=(x-left)/sx-.5,v=(z-top)/sz-.5;
    if(u<0||v<0||u>=cols-1||v>=rows-1)return 0;
-   const a=Math.floor(u),b=Math.floor(v),k=a+b*cols;
-   const c=(field[k]*(1-u+a)+field[k+1]*(u-a))*(1-v+b)+(field[k+cols]*(1-u+a)+field[k+cols+1]*(u-a))*(v-b);
+   const c=fast?fast(u,v):interpolate(field,u,v,cols);
    return Math.max(0,c)*smooth(Math.min(u,v,cols-1-u,rows-1-v)/10);
  }
  // The two port-side origin pads are close enough to touch. A common local
@@ -177,9 +198,9 @@ function groundMaterial(T,u){
  };
  return material;
 }
-async function elevations(signal){
+async function elevations(signal,preview=false){
   async function read(zip){
-    const url=new URL(zip?'relief.bin.gz':'relief.bin',import.meta.url);
+    const url=new URL(preview?'preview.bin.gz':zip?'relief.bin.gz':'relief.bin',import.meta.url);
     const res=await fetch(url,{signal,priority:'high'});
     if(!res.ok)throw Error('Terrain unavailable');
     // Some servers decode .gz themselves. Never use a partial grid.
@@ -189,21 +210,35 @@ async function elevations(signal){
       bytes=await new Response(stream).arrayBuffer();
     }
     const data=new Int16Array(bytes);
-    if(data.length!==cols*rows)throw Error('Elevation grid incomplete');
+    if(data.length!==(preview?previewSize:cols*rows))throw Error('Elevation grid incomplete');
     return data;
   }
   if(typeof DecompressionStream==='function'){
-    try{return await read(true)}catch(e){if(signal.aborted)throw e}
+    try{return await read(true)}catch(e){if(signal.aborted||preview)throw e}
   }
   return read(false);
 }
-export async function ground(T,sites,sheet,signal,redraw,overlayFailed){
+
+// Bound the speculative preview and fall back to the original, including
+// when the user has the full terrain cached but no preview.
+async function firstField(signal,fast){
+ if(fast&&typeof DecompressionStream==='function'){
+   const gate=new AbortController(),abort=()=>gate.abort();
+   signal.addEventListener('abort',abort,{once:true});
+   const timer=setTimeout(abort,3200);
+   try{return await elevations(gate.signal,true)}
+   catch(err){if(signal.aborted)throw err}
+   finally{clearTimeout(timer);signal.removeEventListener('abort',abort)}
+ }
+ return elevations(signal);
+}
+export async function ground(T,sites,sheet,signal,redraw,overlayFailed,fast=false){
  // Use a small regional texture. The local image for each stop remains full detail.
  const image=file=>new T.ImageLoader().setCrossOrigin(undefined).loadAsync(new URL(file,import.meta.url).href);
  const anchors={};
  for(const [id,s] of Object.entries(sites))anchors[id]=[...point(s.lon,s.lat),({port:145,rail:307,hill:98,air:440})[id]||40];
- const [field,sat]=await Promise.all([
-   elevations(signal),
+ let [field,sat]=await Promise.all([
+   firstField(signal,fast),
    sheet?.sat?.naturalWidth?sheet.sat:image('region-overview.jpg').catch(()=>image('../basemap.jpg'))
  ]);
  let {geometry,height}=mesh(T,field,anchors);
@@ -274,24 +309,42 @@ export async function ground(T,sites,sheet,signal,redraw,overlayFailed){
    key=patch;local?.dispose();local=texture(T,canvas,size);u.localPlan.value=local;
    u.localUV.value=transform(T,project,size,size,tx*n,ty*n);u.hasLocal.value=1;
  }
- let active='',air,patch,turn=0;
- async function focus(x,z,cancelled){
-   const request=++turn,candidate=tileKey(x,z);
-   if(candidate===active||closed)return;
-   // Prefer local detail, but retain the regional mesh if it is slow.
+ let active='',air,patch,turn=0,full;
+ function regional(){
+   if(field.length!==previewSize)return field;
+   if(!full){
+     const ctrl=new AbortController(),abort=()=>ctrl.abort();
+     const timeout=setTimeout(abort,45000);
+     signal.addEventListener('abort',abort,{once:true});
+     full=elevations(ctrl.signal).catch(()=>{full=null;return field}).finally(()=>{
+       clearTimeout(timeout);signal.removeEventListener('abort',abort);
+     });
+   }
+   return full;
+ }
+ async function focus(x,z,cancelled,project=false){
+   const request=++turn,candidate=x==null?active:tileKey(x,z);
+   if(closed||signal.aborted||cancelled())return;
+   if(candidate===active&&field.length!==previewSize)return;
+   // Local imagery and native elevations refine the initial project together.
+   // On a switch, never apply an old response to the next place's ground.
    let timeout;
-   const limit=new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),sheet.preview?9500:5000)});
-   const next=await Promise.race([relief(T,candidate).catch(()=>null),limit]);
+   const limit=new Promise(resolve=>{timeout=setTimeout(()=>resolve(null),project?45000:sheet.preview?9500:5000)});
+   const [next,native]=await Promise.all([
+     candidate===active?patch:Promise.race([relief(T,candidate).catch(()=>null),limit]),regional()
+   ]);
    clearTimeout(timeout);
-   if(request!==turn||closed||cancelled())return;
-   if(!next&&!patch)return;
-   const finer=mesh(T,field,anchors,next);
+   if(request!==turn||closed||signal.aborted||cancelled())return;
+   if(next===patch&&field===native)return;
+   const finer=mesh(T,native,anchors,next);
+   field=native;
    surface.geometry.dispose();
    geometry=surface.geometry=finer.geometry;height=finer.height;
    air?.dispose();patch=next;active=next?candidate:'';
    air=next?texture(T,next.photo,1536):null;
    u.aerial.value=air||mosaic;u.hasAir.value=next?1:0;
    if(next)u.aerialBounds.value.set(next.left,next.top,next.span,next.span);
+   redraw();
  }
  function dispose(){
    air?.dispose();

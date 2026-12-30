@@ -1,4 +1,4 @@
-import {kit} from './kit.js?v=4683126950';
+import {kit} from './kit.js?v=62268675f6';
 // Representative road/rail separation only. The real alignment, spans and vehicle counts are unknown.
 export const shot={distance:250,azimuth:42,elevation:26,targetY:7};
 export function build(T,group){
@@ -60,8 +60,10 @@ export function build(T,group){
    }
  }
  // Lorry cabs, corrugated containers and axles.
+ const vehicles=[];
  function lorry(x,s){
    const Y=13.22,z=-s*6.2,c=pick(cargo),paint=pick([white,0xffbc42,0xe66c26,0xf4b035]);
+   vehicles.push({x,s,z,truck:true});
    box(black,x,Y+.9,z,12.45,.53,2.28);
    box(c,x-s*1.4,Y+2.59,z,9.1,2.82,2.44);
    place('round',paint,x+s*4.83,Y+1.81,z,2.9,2.44,2.54);
@@ -87,6 +89,7 @@ export function build(T,group){
  for(let x of [-86,-18,42,105])lorry(x,-1);
  for(let s of sides)for(let x of [-84,-9,58]){
    const z=-s*2.45;
+   vehicles.push({x:x*s,s,z,truck:false});
    place('round',pick([white,0xe7e9e1,0x28545d]),x*s,13.89,z,4.57,.84,1.82);
    place('round',glass,x*s,14.54,z,3.04,.59,1.68,0,'glass');
    place('round',cream,x*s,14.87,z,2.15,.11,1.62);
@@ -160,4 +163,45 @@ export function build(T,group){
    }
  }
  done();
+ // The model ends at the piers. Each lane gradually queues up inside the
+ // deck, with no looping, reversing, or teleporting at the cut ends.
+ let batches,previous=0;
+ function indexTraffic(){
+   for(const v of vehicles){
+     const ahead=vehicles.filter(u=>u.z===v.z&&(u.x-v.x)*v.s>0).length;
+     v.run=half-(v.truck?9+ahead*29:5+ahead*44)-v.x*v.s;
+     v.speed=(v.truck?5.2:9.1)+v.s*.35;
+   }
+   // Keep the kit's material batches. Each vehicle has a disjoint envelope
+   // inside its lane, above the asphalt and below the lighting arms.
+   batches=[];
+   for(const mesh of group.children){
+     const m=mesh.instanceMatrix,parts=[];
+     for(let i=12;i<m.array.length;i+=16){
+       const x=m.array[i],y=m.array[i+1],z=m.array[i+2];
+       if(y<13.5||y>17.4)continue;
+       const v=vehicles.find(u=>Math.abs(z-u.z)<(u.truck?1.5:1)&&Math.abs(x-u.x)<(u.truck?6.5:2.3));
+       if(v)parts.push({i,v,x});
+     }
+     if(!parts.length)continue;
+     if(!mesh.boundingSphere)mesh.computeBoundingSphere();
+     for(const end of sides)for(const edge of sides)
+       mesh.boundingSphere.expandByPoint(new T.Vector3(end*half,15,edge*8));
+     batches.push({m,parts,start:parts[0].i,count:parts[parts.length-1].i-parts[0].i+1});
+   }
+ }
+ group.userData.animate=seconds=>{
+   if(previous===seconds)return false;
+   if(!batches)indexTraffic();
+   previous=seconds;
+   for(const v of vehicles){
+     const travel=v.speed*Math.max(0,seconds);
+     v.dx=v.s*v.run*travel/(v.run+travel);
+   }
+   for(const {m,parts,start,count} of batches){
+     for(const {i,v,x} of parts)m.array[i]=x+v.dx;
+     m.clearUpdateRanges();m.addUpdateRange(start,count);m.needsUpdate=true;
+   }
+   return true;
+ };
 }

@@ -1,5 +1,5 @@
 // A free-standing interchange study. No station location or route is implied.
-import {kit} from './kit.js?v=4683126950';
+import {kit} from './kit.js?v=62268675f6';
 export const shot={azimuth:32,elevation:25,targetY:8};
 export function build(T,group){
  const {box:b,place:p,beam,tree,palm,rand,pick,done}=kit(T,group,972);

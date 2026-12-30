@@ -28,7 +28,7 @@ dialog{background:#fbfcf6;padding:18px 24px 24px;max-width:min(520px,93vw);width
 }
 @media(max-width:365px){#viewModes button{padding:0 7px}#viewModes svg,#play svg{display:none}.actions #plan{padding:0 3px}.actions button,.actions a{font-size:12px}#card{padding-inline:11px}}
 @media(max-height:640px){#question,#steps{display:none}h1{margin:2px 0 10px;font-size:21px}#tools #top{display:none}#card{max-height:39dvh;overflow:auto}}
-@media(max-height:520px) and (min-width:580px){
+@media(max-height:520px) and (min-width:568px){
  #location{width:auto;left:54%;top:50%;transform:translate(-50%,-50%);box-shadow:none}#location button{padding:0 10px}
  #viewModes,#tools{top:78px}#options{top:78px;max-height:calc(100dvh - 88px)}#key,#imagery{top:129px}#card{transform:none;left:12px;bottom:12px;width:302px;max-height:51dvh}#credit{width:auto;right:12px;align-items:end}#credit button{font-size:9px}.actions button,.actions a{font-size:12px;padding:0 4px}.actions .primary{padding:0 7px}#play svg{display:none}
 }
@@ -37,14 +37,23 @@ dialog{background:#fbfcf6;padding:18px 24px 24px;max-width:min(520px,93vw);width
 #dates{position:absolute;top:calc(max(var(--g),env(safe-area-inset-top)) + 75px);left:calc(var(--g) + 325px);height:44px;border-radius:15px;z-index:2;background:#123c3aeF;color:white;box-shadow:var(--shade);font-size:12px}
 #dates:hover{background:#0e514a}@media(max-width:720px),(max-height:520px){#dates{top:calc(max(var(--g),env(safe-area-inset-top)) + 169px);left:var(--g);min-height:37px;height:37px;font-size:11px;border-radius:11px}#key,#imagery{top:calc(max(var(--g),env(safe-area-inset-top)) + 212px)}}
 @media(max-width:365px){#key{font-size:9px;gap:2px 5px}}
-@media(max-height:520px) and (min-width:580px){#dates{top:78px;left:290px;height:43px}#key,#imagery{top:130px}}
+@media(max-height:520px) and (min-width:568px){#dates{top:78px;left:290px;height:43px}#key,#imagery{top:130px}}
 #marker{width:18px;height:18px;border:2px solid #fff;border-radius:50%;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 2px #0b3937,inset 0 0 0 1px #0b3937}
 #inspectCentre{position:absolute;z-index:2;top:calc(max(var(--g),env(safe-area-inset-top)) + 76px);left:calc(var(--g) + 470px);color:var(--ink);background:#d7ffec;box-shadow:var(--shade);font-size:12px}
 @media(max-width:720px){#inspectCentre{left:calc(var(--g) + 136px);top:calc(max(var(--g),env(safe-area-inset-top)) + 169px);min-height:37px;font-size:11px}}
-@media(max-height:520px) and (min-width:580px){#inspectCentre{top:78px;left:428px}}
+@media(max-height:520px) and (min-width:568px){#inspectCentre{top:78px;left:auto;right:66px;padding-inline:7px;font-size:11px}}
 @media(max-width:380px){#credit span{font-size:10px}}
 @media(max-width:900px) and (min-width:721px){#dates{left:calc(var(--g) + 312px)}}
-@media(max-width:580px) and (max-height:520px){#card{max-height:32dvh}#tools #north{display:none}}
+@media(max-width:567px) and (max-height:520px){#card{max-height:32dvh}#tools #north{display:none}}
+
+/* Short landscape phones need a clear strip for the map pin and full tour controls. */
+@media(min-width:568px) and (max-height:375px),(min-width:568px) and (max-width:620px) and (max-height:520px){
+ #credit{max-width:min(380px,100vw - 304px);text-align:right}#credit span{font-size:10px}
+ #location button{padding-inline:6px}#viewModes,#tools,#dates,#inspectCentre{top:73px}
+ #card{padding:4px 8px 6px;width:270px}#card h1{margin:1px 0 4px}
+ #card #mapped{padding-inline:2px;margin-right:4px;min-height:26px}#allPlaces{font-size:9px;letter-spacing:.3px;min-height:26px}
+ #card button,#card .actions a{padding-inline:4px}#card .actions .primary{padding-inline:5px}
+}
 
 /* Keep the pilot interactive as the model arrives. */
 #world[data-ready=preview] ~ #viewModes [data-mode=model]{
@@ -156,7 +165,7 @@ dialog{background:#fbfcf6;padding:18px 24px 24px;max-width:min(520px,93vw);width
 }
 @media(max-width:400px){.atlasRow label{font-size:11px}#compare .atlasRow{gap:5px}.atlasRow select{padding:0 4px}.atlasTabs button{font-size:12px}#compare .atlasFoot a,#compare .atlasFoot button{font-size:11.5px}}
 @media(max-width:360px){.atlasRow label>span{display:none}#sheetLabel{font-size:0}#compare .atlasHead h2{font-size:18px}.atlasTabs button{font-size:11px}#years button{font-size:10px}#compare .atlasActions :is(a,button){font-size:12px}#compare .atlasFoot a,#compare .atlasFoot button{font-size:11px}}
-@media(min-width:580px) and (max-height:530px){.atlasGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(238px,36%)}#compareBox{height:clamp(170px,53dvh,275px)}.atlasHead{position:static}.atlasHead>div{max-width:40vw}.atlasTabs{position:absolute;top:10px;right:70px}.atlasTabs button{padding:0 9px}.atlasRow label{font-size:0}.atlasRow select{font-size:12px}}
+@media(min-width:568px) and (max-height:530px){.atlasGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(238px,36%)}#compareBox{height:clamp(170px,53dvh,275px)}.atlasHead{position:static}.atlasHead>div{max-width:40vw}.atlasTabs{position:absolute;top:10px;right:70px}.atlasTabs button{padding:0 9px}.atlasRow label{font-size:0}.atlasRow select{font-size:12px}}
 @media(prefers-reduced-motion:no-preference){#compare[open]{animation:atlasEnter .24s ease-out}@keyframes atlasEnter{from{transform:translateY(8px);opacity:.6}to{transform:translateY(0);opacity:1}}}
 
 #chart table{table-layout:fixed;text-align:center}
@@ -179,5 +188,22 @@ dialog{background:#fbfcf6;padding:18px 24px 24px;max-width:min(520px,93vw);width
 @media(max-width:990px){.atlasHead>div{max-width:45vw}}
 @media(max-width:775px),(max-height:530px){#deskPrompt{margin-top:10px;padding:8px 10px}.atlasHead>div{max-width:calc(100vw - 82px)}}
 @media(max-width:775px) and (min-height:531px){#chart{max-width:420px;margin:0 auto}.atlasInfo{display:flex;flex-direction:column}#chart{width:100%}#deskPrompt{order:1}.atlasInfo #method,.atlasInfo .atlasFoot{order:2}}
-@media(max-width:365px){#years button{font-size:0}#years button:after{content:attr(data-short);font:600 12px -apple-system,BlinkMacSystemFont,sans-serif}#years button:disabled:after{text-decoration:line-through}}
-@media(min-width:580px) and (max-height:530px){.atlasHead>div{max-width:calc(100vw - 400px)}.atlasHead h2{font-size:17px}.atlasGrid .atlasMap{position:sticky;top:5px}}
+@media(max-width:365px),(min-width:568px) and (max-width:680px) and (max-height:530px){#years button{font-size:0}#years button:after{content:attr(data-short);font:600 12px -apple-system,BlinkMacSystemFont,sans-serif}#years button:disabled:after{text-decoration:line-through}}
+@media(min-width:568px) and (max-height:530px){.atlasHead>div{max-width:calc(100vw - 400px)}.atlasHead h2{font-size:17px}.atlasGrid .atlasMap{position:sticky;top:5px}}
+@media(min-width:568px) and (max-height:375px){
+ .atlasHead{padding:6px 0}.atlasHead>div{max-width:calc(100vw - 342px)}.atlasTabs{top:5px}
+ #compareBox{height:clamp(148px,100dvh - 162px,195px)}
+ #compareTools{margin-top:5px}.film{margin-bottom:4px}
+}
+/* Keep edge controls reachable around landscape phone cutouts. */
+@media(min-width:721px) and (max-height:520px){
+ :root{--edge:max(var(--g),env(safe-area-inset-left),env(safe-area-inset-right))}
+ header,#viewModes,#card,#key,#imagery{left:var(--edge)}
+ header,#tools,#credit{right:var(--edge)}
+ #options{right:calc(var(--edge) + 49px)}
+ #dates{left:calc(var(--edge) + 278px)}
+ #inspectCentre{right:calc(var(--edge) + 54px)}
+ #compare{padding-inline:max(14px,var(--edge))}
+ .atlasTabs{right:calc(var(--edge) + 58px)}
+ .atlasHead>div{max-width:calc(100% - 320px)}
+}
